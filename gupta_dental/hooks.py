@@ -72,7 +72,7 @@ app_license = "mit"
 # ----------
 
 # application home page (will override Website Settings)
-# home_page = "login"
+get_website_user_home_page = "gupta_dental.website.guest_home"
 
 # website user home page (by Role)
 # role_home_page = {

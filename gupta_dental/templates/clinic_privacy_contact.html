@@ -1,0 +1,9 @@
+<p>Contact {{ clinic_name | e }} for privacy questions or to request help with your information.</p>
+{% if email_url or phone_url %}
+<ul>
+    {% if email_url %}<li>Email <a href="{{ email_url | e }}">{{ contact_email | e }}</a></li>{% endif %}
+    {% if phone_url %}<li>Call <a href="{{ phone_url | e }}">{{ phone | e }}</a></li>{% endif %}
+</ul>
+{% else %}
+<p>Ask clinic reception to route your request to the person who manages clinic records.</p>
+{% endif %}

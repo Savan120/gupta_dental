@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{% block description %}Gupta Dental Clinic &amp; Implant Center{% endblock %}">
+    <meta name="theme-color" content="#102743">
+    <title>{% block title %}{{ clinic_name | e }}{% endblock %}</title>
+    <link rel="stylesheet" href="/assets/gupta_dental/css/clinic_public.css">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to main content</a>
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="/clinic-home">
+                <span class="brand-mark"><img src="/assets/gupta_dental/gupta_dental_logo.png" alt=""></span>
+                <span>{{ clinic_name | e }}</span>
+            </a>
+            <nav aria-label="Main navigation">
+                <a href="/clinic-home#care">Dental care</a>
+                <a href="/clinic-home#contact">Contact</a>
+                <a href="/privacy-policy">Privacy</a>
+                <a class="staff-link" href="/desk">Staff sign-in</a>
+            </nav>
+        </div>
+    </header>
+    <main id="main">
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
+            <div><strong>{{ clinic_name | e }}</strong><p>Gupta Dental clinic and app support</p></div>
+            <nav aria-label="Footer links">
+                <a href="/privacy-policy">Privacy Policy</a>
+                <a href="/account-deletion">Account deletion</a>
+                <a href="/clinic-home#contact">Contact</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

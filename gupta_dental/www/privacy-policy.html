@@ -1,0 +1,31 @@
+{% extends "gupta_dental/templates/clinic_public.html" %}
+{% block title %}Privacy Policy | Gupta Dental{% endblock %}
+{% block description %}How Gupta Dental handles clinic and patient information in the Android app and on this website.{% endblock %}
+{% block content %}
+<div class="policy-hero">
+    <div class="wrap"><p class="eyebrow">Gupta Dental app</p><h1>Privacy Policy</h1>
+    <p>Effective 25 December 2026</p></div>
+</div>
+<article class="wrap policy">
+    <p>This policy explains how {{ clinic_name | e }} handles information through the Gupta Dental Android app and this clinic website.</p>
+    <h2>Information we handle</h2>
+    <ul>
+        <li><strong>Staff accounts:</strong> name, email, phone number, clinic role, and sign-in information.</li>
+        <li><strong>Patient records:</strong> names, contact details, appointment dates, consulting doctors, visit notes, treatments, and medicines recorded by clinic staff.</li>
+        <li><strong>Billing:</strong> charges, payments, balances, receipt details, and payment references supplied to the clinic.</li>
+        <li><strong>Technical information:</strong> connection and server logs used to keep the service available and protect sign-in.</li>
+    </ul>
+    <h2>How we use it</h2>
+    <p>We use these records to run the clinic, schedule visits, keep treatment and billing records, verify staff sign-in, send clinic messages, and provide support.</p>
+    <h2>Who receives information</h2>
+    <p>Authorized clinic staff use the app according to their roles. The clinic's ERPNext hosting stores clinic records. When staff use WhatsApp, the recipient's number and the selected message or receipt pass through OpenWA and WhatsApp. Email delivery providers handle account emails when that option is used. If the clinic enables Google Drive backups, its connected Google account stores the backup files.</p>
+    <p>Staff can export or print selected documents. The selected Android app, file location, or printer receives the exported copy. Payments opened through a UPI QR code are handled by the payer's payment provider.</p>
+    <h2>How we protect information</h2>
+    <p>The clinic uses staff access controls and encrypted network connections for the public app and website. The clinic limits access to administrative settings and backup tools. An authorized recipient may keep a copy of a message or file outside the app after sharing.</p>
+    <h2>Retention and deletion</h2>
+    <p>The clinic keeps staff account information while access is needed. The clinic keeps patient and billing records for care, accounting, legal obligations, and dispute resolution. Retention periods depend on the record and applicable requirements. When deletion is appropriate, the clinic removes or de-identifies records it no longer needs. Backup copies may remain until the clinic's backup rotation removes them.</p>
+    <p>To ask about your data, request a correction, or ask for account deletion, follow the <a href="/account-deletion">account deletion and data requests</a> instructions. The clinic may verify your identity before acting. The clinic may retain certain records where permitted or required, and explain the reason for retention.</p>
+    <h2>Contact</h2>
+    {% include "gupta_dental/templates/clinic_privacy_contact.html" %}
+</article>
+{% endblock %}

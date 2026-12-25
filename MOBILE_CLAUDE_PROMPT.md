@@ -1,39 +1,37 @@
-# Default WhatsApp receipt and PDF
+# Gupta Dental Android: Staff password setup link
 
-Remove the `Visit <internal ID>` line from the built-in receipt and the receipt PDF. Keep the receipt date on its own line. Keep the patient name and patient ID. If the old saved receipt template inserts a visit reference, stop inserting that line for receipts. Keep the treatment lines, discount, total, paid amount, and next visit from the selected receipt. The next visit date should still appear when available.
+On **New Staff User**, add a **Password setup** choice with **Email**, **WhatsApp**, **Both**, and **Set manually**. Keep the email, name, role, and Active fields. Email is required for the ERPNext account with every option. Require a WhatsApp mobile number with country code for **WhatsApp** or **Both**.
 
-Use this layout for the default WhatsApp caption. Fill the values from the selected patient and receipt. Omit the next visit line when the date is blank.
+Show **First password** only for **Set manually**. Clear it when the owner switches to a link option. Require **Active** for link delivery. Change the submit button to **Create and send setup link** when a link option is selected.
 
-```text
-Gupta Dental Clinic & Implant Center
-Receipt for Savan Patel (GDC-00001)
-Date: 25 Dec 2026
-
-Braces Adjustment: ₹2,500
-Complete Denture: ₹659
-Composite Filling: ₹4,338
-Consultation: ₹200
-
-Discount: ₹500
-Total: ₹7,197
-Paid: ₹7,197
-Next visit: 28 Dec
-```
-
-On the selected visit, label the action **Send Receipt on WhatsApp**. One tap must submit the receipt to the patient's saved number through ERPNext. Do not launch WhatsApp, a share sheet, or a `wa.me` link. Disable the button while the request is running to prevent duplicate taps.
-
-Use the saved ERPNext origin and the authenticated JSON API.
+Use the existing owner-only API:
 
 ```http
-POST /api/method/gupta_dental.api.whatsapp.send_receipt
+POST /api/method/gupta_dental.api.staff.save_user
 Authorization: token API_KEY:API_SECRET
 Content-Type: application/json
 
-{"patient":"GDC-00001","visit_no":"<selected visit internal ID>"}
+{
+  "email": "staff@example.com",
+  "first_name": "Staff",
+  "last_name": "Member",
+  "mobile_no": "+919876543210",
+  "roles": ["Dental Clinic Staff"],
+  "enabled": true,
+  "setup_link_channel": "both"
+}
 ```
 
-Keep the visit ID in the API body only. ERPNext builds the receipt caption and a receipt-only PDF. It submits the PDF through OpenWA to the patient's saved WhatsApp number, or their saved phone number if WhatsApp Number is blank. On `message.submitted === true`, show **Receipt submitted to WhatsApp**. On error, show the server message and leave retry to the user. Do not automatically send again after a timeout because WhatsApp may already have accepted the receipt.
+Use `email`, `whatsapp`, or `both` for the link options. Omit `password` for these options. For **Set manually**, send `setup_link_channel: "manual"` and the initial `password`. Keep the existing staff edit form.
 
-The endpoint exists in the local Gupta Dental backend. Deploy it before enabling this feature against the live ERPNext server. Until then, show that receipt sending needs a server update. Do not silently open WhatsApp or fall back to text-only sending.
+When `message.setup_link.status` is `queued`, show **User created. Password setup link queued** and display the selected channel. Queued does not mean delivered. ERPNext emails the link for **Email**, sends it to the saved mobile number for **WhatsApp**, or uses both channels for **Both**. The recipient opens the link in a browser to set their password. The app never receives the generated password or reset link. Keep sign-in and forgot-password flows unchanged.
 
-ERPNext renders the branded A4 receipt. It uses the clinic logo, a navy divider, right-aligned amounts, and a green Paid total. Long item names wrap. Extra items continue onto the next page, and totals appear once after the last item. The Android app uses the same API and does not build its own PDF.
+Deploy the updated local ERPNext code before enabling this option against the live site. ERPNext needs its public HTTPS address, a queue worker, an outgoing email account for email, and a paired OpenWA session for WhatsApp.
+
+## Google Play website and privacy links
+
+Add **Privacy Policy** to the sign-in screen and Settings. Open `https://guptadental.duckdns.org/privacy-policy` in the system browser without requiring app sign-in. Add **Clinic Website** in Settings and link to `https://guptadental.duckdns.org/`.
+
+Add **Request Account Deletion** to signed-in Settings. Open `https://guptadental.duckdns.org/account-deletion` in the browser. Explain that the clinic verifies and processes the request. Do not label sign-out or deactivation as deletion. Send no account token or patient data in any of these URLs.
+
+Verify the three HTTPS URLs on the production host before publishing an Android build. In Play Console, enter the public Privacy Policy URL and the account-deletion URL where requested. Review Data safety using the released APK and production configuration, including staff accounts, patient health and billing information, WhatsApp, exports, and optional Google Drive backup.

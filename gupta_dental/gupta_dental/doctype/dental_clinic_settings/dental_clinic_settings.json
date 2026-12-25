@@ -7,6 +7,7 @@
     "clinic_name",
     "phone",
     "address",
+    "contact_email",
     "upi_id"
   ],
   "fields": [
@@ -24,6 +25,13 @@
       "fieldname": "address",
       "label": "Address",
       "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "contact_email",
+      "label": "Public Contact Email",
+      "fieldtype": "Data",
+      "options": "Email",
+      "description": "Published on the clinic website for app support and privacy requests."
     },
     {
       "fieldname": "upi_id",

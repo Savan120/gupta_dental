@@ -1,0 +1,23 @@
+{% extends "gupta_dental/templates/clinic_public.html" %}
+{% block title %}Account Deletion | Gupta Dental{% endblock %}
+{% block description %}How to request deletion of a Gupta Dental staff account or make a privacy request without using the app.{% endblock %}
+{% block content %}
+<div class="policy-hero">
+    <div class="wrap"><p class="eyebrow">Gupta Dental app</p><h1>Account deletion</h1>
+    <p>Request account deletion or ask about your data.</p></div>
+</div>
+<article class="wrap policy">
+    <h2>Request deletion of a staff account</h2>
+    <ol>
+        <li>Contact the clinic using the details below. You can make this request without signing in.</li>
+        <li>Ask for Gupta Dental account deletion and give the email address tied to your staff account.</li>
+        <li>Follow the clinic's instructions so they can verify the request and explain the outcome.</li>
+    </ol>
+    <p>Never send your password, login code, or medical records with the request.</p>
+    <h2>What happens to your data</h2>
+    <p>The clinic reviews verified requests. The clinic deletes the account and associated personal data that no longer needs to be kept. Some patient, billing, or audit records may be retained for care, accounting, legal obligations, or security. The clinic can explain what it retained and why. See the <a href="/privacy-policy">Privacy Policy</a> for more information.</p>
+    <h2>Contact the clinic</h2>
+    {% include "gupta_dental/templates/clinic_privacy_contact.html" %}
+    {% if email_url %}<a class="button" href="{{ email_url | e }}?subject=Gupta%20Dental%20account%20deletion">Request account deletion by email</a>{% endif %}
+</article>
+{% endblock %}

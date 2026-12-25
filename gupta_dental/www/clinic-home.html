@@ -1,0 +1,52 @@
+{% extends "gupta_dental/templates/clinic_public.html" %}
+{% block description %}Contact Gupta Dental Clinic &amp; Implant Center for appointments, dental care, and Gupta Dental app support.{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="wrap hero-inner">
+        <div class="hero-copy">
+            <p class="eyebrow">Dental clinic &amp; implant center</p>
+            <h1>Plan your next dental visit</h1>
+            <p class="intro">Contact {{ clinic_name | e }} to arrange a consultation, ask about dental care, or plan your next visit.</p>
+            <a class="button" href="{{ phone_url | e if phone_url else '#contact' }}">{{ "Call the clinic" if phone_url else "Contact the clinic" }}</a>
+        </div>
+        <div class="hero-art">
+            <img width="1312" height="1199" src="/assets/gupta_dental/gupta_dental_logo.png" alt="Gupta Dental Clinic and Implant Center logo">
+        </div>
+    </div>
+</section>
+<section id="care" class="wrap section">
+    <div class="section-intro">
+        <p class="eyebrow">Dental care</p>
+        <h2>What to ask about</h2>
+        <p>Contact the clinic to discuss the right appointment for you and confirm availability.</p>
+    </div>
+    <div class="care-grid">
+        <article><h3>Checkups &amp; preventive care</h3><p>Ask about dental exams, cleaning, and routine follow-up visits.</p></article>
+        <article><h3>Restoring teeth</h3><p>Ask about fillings, crowns, dentures, and options for replacing missing teeth.</p></article>
+        <article><h3>Implant consultations</h3><p>Discuss implant options and what the clinic needs to assess before treatment.</p></article>
+    </div>
+</section>
+<section id="contact" class="contact-section">
+    <div class="wrap section contact-inner">
+        <div>
+            <p class="eyebrow">Contact the clinic</p>
+            <h2>Appointments and support</h2>
+            <p>Ask about appointment availability or get help with the Gupta Dental app.</p>
+        </div>
+        <div class="contact-details">
+            {% if address %}<p class="address">{{ address | e }}</p>{% endif %}
+            {% if phone_url %}<a class="button" href="{{ phone_url | e }}">Call {{ phone | e }}</a>{% endif %}
+            {% if email_url %}<a class="contact-email" href="{{ email_url | e }}">{{ contact_email | e }}</a>{% endif %}
+            {% if not phone_url and not email_url %}<p>For bookings or app support, contact clinic reception.</p>{% endif %}
+            <p class="contact-note">Please avoid sending medical records through ordinary email.</p>
+        </div>
+    </div>
+</section>
+<section class="wrap section app-section">
+    <div><p class="eyebrow">Gupta Dental app</p><h2>For clinic staff</h2></div>
+    <div>
+        <p>Gupta Dental helps clinic staff manage patients, visits, payments, and receipts. Ask your clinic owner for a staff account.</p>
+        <a class="text-link" href="/privacy-policy">Read the app Privacy Policy</a>
+    </div>
+</section>
+{% endblock %}

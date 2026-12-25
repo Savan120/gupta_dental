@@ -1,7 +1,11 @@
 import frappe
 from frappe.model.document import Document
-from frappe.utils import flt, today
+from frappe.utils import flt, getdate
 from gupta_dental.install import DOCTOR_ROLE
+
+
+def visit_order(row):
+    return getdate(row.visit_date), row.idx
 
 
 class DentalPatient(Document):
@@ -35,12 +39,19 @@ class DentalPatient(Document):
 
         self.allocate_payments(visits)
         self.visit_count = len(visits)
-        self.last_visit_date = max((v.visit_date for v in self.visits), default=None)
-        self.next_visit_date = min(
-            (v.next_visit_date for v in self.visits
-             if v.next_visit_date and str(v.next_visit_date) >= today()),
-            default=None,
-        )
+        latest = max(self.visits, key=visit_order, default=None)
+        self.last_visit_date = latest.visit_date if latest else None
+        self.next_visit_date = latest.next_visit_date if latest else None
+
+    def has_patient_history(self):
+        return bool(self.visits or self.payments or self.visit_treatments or self.visit_medicines)
+
+    def check_patient_history(self):
+        if self.has_patient_history():
+            frappe.throw("This patient has visits, payments, treatments, or medicines and cannot be deleted.")
+
+    def on_trash(self):
+        self.check_patient_history()
 
     def validate_consulting_doctors(self):
         previous = self.get_doc_before_save()
@@ -63,7 +74,7 @@ class DentalPatient(Document):
             frappe.throw("Select an active Dental Clinic Doctor.")
 
     def allocate_payments(self, visits):
-        ordered = sorted(self.visits, key=lambda visit: (visit.visit_date, visit.idx))
+        ordered = sorted(self.visits, key=visit_order)
         self.advance_balance = self.total_paid = 0
         refs = set()
         for payment in self.payments:

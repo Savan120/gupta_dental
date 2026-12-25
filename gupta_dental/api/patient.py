@@ -2,6 +2,7 @@ from base64 import b64encode
 from collections import defaultdict
 
 import frappe
+from frappe.model.delete_doc import check_if_doc_is_dynamically_linked, check_if_doc_is_linked
 from frappe.utils import today
 
 from .utils import IDENTITY, PATIENT, check, patient_doc, payload, pick
@@ -11,10 +12,12 @@ from .utils import IDENTITY, PATIENT, check, patient_doc, payload, pick
 def get_list(search: str = "", view: str = "all", start: int = 0, limit: int = 20):
     check()
     filters = {}
+    order_by = "modified desc, name desc"
     if view == "due":
         filters["total_due"] = [">", 0]
     elif view == "followup":
-        filters["next_visit_date"] = ["<=", today()]
+        filters = [["next_visit_date", "<=", today()], ["next_visit_date", "is", "set"]]
+        order_by = "next_visit_date desc, name asc"
     elif view != "all":
         frappe.throw("Invalid patient view.")
     return frappe.get_list(
@@ -23,13 +26,41 @@ def get_list(search: str = "", view: str = "all", start: int = 0, limit: int = 2
         fields=["name", *IDENTITY, "consulting_doctor", "full_name", "owner", "created_by_name",
                 "total_billed", "total_paid", "total_due",
                 "advance_balance", "visit_count", "last_visit_date", "next_visit_date"],
-        order_by="modified desc, name desc", start=max(0, start), page_length=max(1, min(limit, 100)),
+        order_by=order_by, start=max(0, start), page_length=max(1, min(limit, 100)),
     )
 
 
 @frappe.whitelist(methods=["GET", "POST"])
 def get(name: str):
-    return payload(patient_doc(name))
+    doc = patient_doc(name)
+    return {
+        **payload(doc),
+        "can_delete": bool(doc.has_permission("delete") and not doc.has_patient_history() and not is_linked(doc)),
+    }
+
+
+@frappe.whitelist(methods=["POST"])
+def delete(name: str):
+    check()
+    doc = frappe.get_doc(PATIENT, name, for_update=True)
+    doc.check_permission("delete")
+    doc.check_patient_history()
+    if is_linked(doc):
+        frappe.throw("This patient is linked to another document and cannot be deleted.", frappe.LinkExistsError)
+    frappe.delete_doc(PATIENT, name)
+    return {"deleted": True}
+
+
+def is_linked(doc):
+    message_count = len(frappe.message_log)
+    try:
+        check_if_doc_is_linked(doc)
+        check_if_doc_is_dynamically_linked(doc)
+    except frappe.LinkExistsError:
+        return True
+    finally:
+        del frappe.message_log[message_count:]
+    return False
 
 
 @frappe.whitelist(methods=["POST"])

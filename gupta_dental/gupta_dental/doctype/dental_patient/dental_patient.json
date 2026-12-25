@@ -174,7 +174,8 @@
       "role": "Dental Clinic Owner",
       "read": 1,
       "write": 1,
-      "create": 1
+      "create": 1,
+      "delete": 1
     },
     {
       "role": "Dental Clinic Doctor",

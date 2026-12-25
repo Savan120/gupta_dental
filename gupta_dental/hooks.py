@@ -9,7 +9,7 @@ app_publisher = "Solufy"
 app_description = "Dental clinic patient, visit and payment management"
 app_email = "clinic@example.invalid"
 app_license = "mit"
-
+# ssh -i ~/.ssh/oracle.key -o ExitOnForwardFailure=yes   -N -L 127.0.0.1:2786:127.0.0.1:2785 ubuntu@130.210.80.38
 # Apps
 # ------------------
 

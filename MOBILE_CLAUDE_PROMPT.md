@@ -5,7 +5,7 @@ Update the Android source project for Gupta Dental 1.0.0. Use the existing Andro
 ## Mobile changes
 
 1. In `js/api.js`, add guest POST helpers that take the server origin directly. Add a password plus WhatsApp code flow to the login screen in `js/screens.js`. Send the username and password to `whatsapp.request_otp`. Keep the returned challenge in memory. Submit the six-digit code as a string to `whatsapp.verify_otp`. Persist the server and token only after verification. Show a five-minute expiry and a 60-second resend timer. Ask for the password again when resending. Keep a password-only option when the server permits it. Never log passwords, codes or tokens. Store the token through Android secure storage if available.
-2. In `js/screens.js`, confirm before sending a receipt, due reminder or appointment reminder through `whatsapp.send_patient_message`. Pass the patient document name and the composed text. Show “Submitted to WhatsApp” on success. Preserve manual WhatsApp sharing as an explicit fallback.
+2. In `js/screens.js`, use the receipt layout and PDF sharing flow below. Keep due and appointment reminders as text through `whatsapp.send_patient_message`. Pass the patient document name and composed reminder text, then show “Submitted to WhatsApp” on success.
 3. In Settings, show Google Drive Backup only when `auth.access` returns `can_manage_drive: true`. Owner and Doctor have this access. Show connection, schedule, retention, progress and backup history. Open the OAuth URL in the system browser, then refresh status when the app resumes. Poll status while queued or running. Open the download URL in the system browser. Show clear states for disconnected, failed and complete. Confirm before disconnecting. There is no mobile restore endpoint.
 4. In `js/screens.js` and `js/visit.js`, group `visit_treatments` and `visit_medicines` by `visit_no` to build each visit's `treatments` and `medicines`. Compare visit IDs as strings and use the last visit row after creation. Send first-payment retries with the same `payment.client_ref`. Send collection retries with the same top-level `client_ref`. Omit `allow_advance`.
 5. Refresh `catalog.get_catalog` after saving a treatment or creating a medicine. Those write methods return a single record. Use the returned medicine `name` as its Item ID. Read the clinic contact fields from `clinic.phone` and `clinic.address`.
@@ -24,6 +24,32 @@ Update the Android source project for Gupta Dental 1.0.0. Use the existing Andro
 16. In **OpenWA Settings**, keep the ERPNext Operator key masked by default. Add **Show API Key** and **Copy to Clipboard** for System Managers. Require Android device authentication before showing or copying a key. Add **Hide** and clear the revealed key when the screen closes, the app backgrounds, or App Lock engages. Use Android's sensitive clipboard flag where supported. Show **API key copied** without displaying the key in the confirmation. Keep the key out of persistent app storage and logs. This action is for the session-scoped Operator key. Keep the OpenWA dashboard admin key on the server.
 
     The current ERPNext settings APIs return key status only. Until ERPNext adds a dedicated System Manager-only reveal endpoint, enable Show and Copy only for a new key the user has typed into the replacement field. For a saved key, show **Key saved** and keep Show and Copy disabled. The reveal endpoint must enforce fresh server-side reauthentication and return the Operator key only on explicit request. Keep it out of the normal settings response.
+
+## Default WhatsApp receipt and PDF
+
+Remove the `Visit <internal ID>` line from the built-in receipt and the receipt PDF. Keep the receipt date on its own line. Keep the patient name and patient ID. If the old saved receipt template inserts a visit reference, stop inserting that line for receipts. Keep the treatment lines, discount, total, paid amount, and next visit from the selected receipt. The next visit date should still appear when available.
+
+Use this layout for the default WhatsApp caption. Fill the values from the selected patient and receipt. Omit the next visit line when the date is blank.
+
+```text
+Gupta Dental Clinic & Implant Center
+Receipt for Savan Patel (GDC-00001)
+Date: 25 Dec 2026
+
+Braces Adjustment: ₹2,500
+Complete Denture: ₹659
+Composite Filling: ₹4,338
+Consultation: ₹200
+
+Discount: ₹500
+Total: ₹7,197
+Paid: ₹7,197
+Next visit: 28 Dec
+```
+
+Attach a receipt-only PDF by default when staff select **Share Receipt on WhatsApp**. Generate it in Android from the receipt fields above. Do not use the patient-summary PDF as the automatic receipt attachment because it can contain clinical notes and other visits. Show a PDF preview and the intended WhatsApp recipient before sharing. Use an Android `ACTION_SEND` intent with `application/pdf`, a temporary `FileProvider` content URI, read permission, and the receipt caption in `EXTRA_TEXT`. Let staff confirm the recipient in WhatsApp. If WhatsApp drops the caption, offer **Copy Receipt Text**. Keep **Share Text Only** as a separate option. Keep temporary documents in app-private storage and remove them after sharing is complete.
+
+Use Android sharing for the PDF attachment. The existing live OpenWA endpoint sends text, so leave the live ERPNext code and API contract unchanged.
 
 ## Exact ERPNext API routes
 

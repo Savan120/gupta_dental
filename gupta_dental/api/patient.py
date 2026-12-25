@@ -3,7 +3,6 @@ from collections import defaultdict
 
 import frappe
 from frappe.utils import today
-from frappe.utils.pdf import get_pdf
 
 from .utils import IDENTITY, PATIENT, check, patient_doc, payload, pick
 
@@ -50,12 +49,22 @@ def download_pdf(name: str):
         "patient": patient, "clinic": clinic, "doctor_names": doctor_names,
         "treatments": treatments, "medicines": medicines,
     })
-    pdf = get_pdf(html, {"page-size": "A4", "margin-top": "13mm", "margin-bottom": "13mm"})
+    pdf = render_patient_pdf(html)
     return {
         "filename": f"Patient-{doc.name}.pdf",
         "mime_type": "application/pdf",
         "file_base64": b64encode(pdf).decode("ascii"),
     }
+
+
+def render_patient_pdf(html):
+    from weasyprint import HTML
+    from weasyprint.urls import URLFetchingError
+
+    def deny_resource_fetch(_url):
+        raise URLFetchingError("External resources are disabled for patient summaries.")
+
+    return HTML(string=html, url_fetcher=deny_resource_fetch).write_pdf()
 
 
 @frappe.whitelist(methods=["POST"])

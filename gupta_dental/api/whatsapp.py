@@ -1,5 +1,8 @@
+from base64 import b64encode
+from pathlib import Path
+
 import frappe
-from frappe.utils import cint
+from frappe.utils import cint, flt, fmt_money, formatdate
 
 from gupta_dental.gupta_dental.doctype.dental_openwa_settings.dental_openwa_settings import SETTINGS
 from gupta_dental.services import otp
@@ -7,7 +10,9 @@ from gupta_dental.services.openwa_client import GatewayError, OpenWA, cached_tem
 from gupta_dental.services.phone import find_mobile_user, phone_digits
 
 from .auth import authenticate_staff, issue_token, validate_staff
+from .patient import render_patient_pdf
 from .utils import check, patient_doc
+from .visit import find_visit
 
 CLINIC_TEMPLATES = ("receipt", "payment-reminder", "appointment-reminder")
 
@@ -113,6 +118,76 @@ def send_patient_message(patient: str, text: str):
     if not number:
         frappe.throw("This patient has no WhatsApp number.")
     return send_text(number, text)
+
+
+@frappe.whitelist(methods=["POST"])
+def send_receipt(patient: str, visit_no: str):
+    doc = patient_doc(patient)
+    visit = find_visit(doc, visit_no)
+    number = doc.whatsapp_number or doc.phone
+    if not phone_digits(number):
+        frappe.throw("Set a valid WhatsApp number on this patient.")
+    if flt(visit.paid_amount) <= 0:
+        frappe.throw("Record a payment before sending its receipt.")
+
+    details = receipt_details(doc, visit)
+    try:
+        gateway = OpenWA()
+        return gateway.send_pdf(
+            number, render_receipt_pdf(details), f"Receipt-{doc.name}-{visit.visit_date}.pdf",
+            receipt_caption(details),
+        )
+    except GatewayError as exc:
+        frappe.throw(str(exc))
+
+
+def receipt_details(doc, visit):
+    def money(amount):
+        amount = flt(amount, 2)
+        precision = 0 if amount.is_integer() else 2
+        return "₹" + fmt_money(amount, precision=precision, format="#,##,###.##")
+
+    lines = []
+    for rows, field in ((doc.visit_treatments, "treatment"), (doc.visit_medicines, "item")):
+        for row in rows:
+            if row.visit_no != visit.visit_no or not (label := row.get(field)):
+                continue
+            if field == "treatment" and row.tooth_no:
+                label += f" (tooth {row.tooth_no})"
+            if flt(row.qty) > 1:
+                label += f" × {flt(row.qty):g}"
+            lines.append((label, money(row.amount)))
+    return {
+        "clinic_name": frappe.db.get_single_value("Dental Clinic Settings", "clinic_name")
+        or "Gupta Dental Clinic & Implant Center",
+        "patient_label": f"{doc.full_name} ({doc.name})",
+        "date": formatdate(visit.visit_date, "dd MMM yyyy"),
+        "items": lines,
+        "discount": money(visit.discount) if flt(visit.discount) else None,
+        "total": money(visit.net_amount),
+        "paid": money(visit.paid_amount),
+        "due": money(visit.balance) if flt(visit.balance) > 0 else None,
+        "next_visit": formatdate(visit.next_visit_date, "dd MMM yyyy") if visit.next_visit_date else None,
+    }
+
+
+def render_receipt_pdf(details):
+    logo = Path(frappe.get_app_path("gupta_dental")) / "public" / "gupta_dental_logo.png"
+    image = "data:image/png;base64," + b64encode(logo.read_bytes()).decode("ascii")
+    html = frappe.render_template("gupta_dental/templates/whatsapp_receipt.html", {**details, "logo": image})
+    return render_patient_pdf(html, embedded_image=image)
+
+
+def receipt_caption(receipt):
+    lines = [receipt["clinic_name"], f"Receipt for {receipt['patient_label']}", f"Date: {receipt['date']}"]
+    charges = [f"{name}: {amount}" for name, amount in receipt["items"]]
+    totals = [f"{label}: {receipt[key]}" for label, key in (
+        ("Discount", "discount"), ("Total", "total"), ("Paid", "paid"),
+        ("Due", "due"), ("Next visit", "next_visit"),
+    ) if receipt[key]]
+    complete = "\n".join([*lines, "", *charges, "", *totals])
+    # OpenWA caps document captions. All charges still appear in the PDF.
+    return complete if len(complete) <= 1024 else "\n".join([*lines, "", *totals, "", "See attached receipt."])
 
 
 def send_text(number, text):

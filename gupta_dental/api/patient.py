@@ -57,14 +57,16 @@ def download_pdf(name: str):
     }
 
 
-def render_patient_pdf(html):
-    from weasyprint import HTML
+def render_patient_pdf(html, embedded_image=None):
+    from weasyprint import HTML, URLFetcher
     from weasyprint.urls import URLFetchingError
 
-    def deny_resource_fetch(_url):
+    def fetch_resource(url):
+        if embedded_image and url == embedded_image:
+            return URLFetcher().fetch(url)
         raise URLFetchingError("External resources are disabled for patient summaries.")
 
-    return HTML(string=html, url_fetcher=deny_resource_fetch).write_pdf()
+    return HTML(string=html, url_fetcher=fetch_resource).write_pdf()
 
 
 @frappe.whitelist(methods=["POST"])

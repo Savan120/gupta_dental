@@ -1,4 +1,5 @@
 import re
+from base64 import b64encode
 
 import frappe
 import requests
@@ -71,6 +72,19 @@ class OpenWA:
     def list_templates(self):
         rows = self.request("GET", "/templates")
         return [template_payload(row) for row in rows]
+
+    def send_pdf(self, number, pdf, filename, caption):
+        digits = phone_digits(number)
+        if not digits:
+            frappe.throw("Set a valid WhatsApp number with its country code.")
+        self.request("POST", "/messages/send-document", body={
+            "chatId": f"{digits}@c.us",
+            "base64": b64encode(pdf).decode("ascii"),
+            "mimetype": "application/pdf",
+            "filename": filename,
+            "caption": caption[:1024],
+        })
+        return {"submitted": True}
 
 
 def cached_templates(client=None):

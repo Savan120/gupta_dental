@@ -72,6 +72,10 @@ app_license = "mit"
 # ----------
 
 # application home page (will override Website Settings)
+# Public URLs for the Gupta Dental Google Play listing:
+# Clinic homepage: https://guptadental.duckdns.org/
+# Privacy Policy: https://guptadental.duckdns.org/privacy-policy
+# Account Deletion: https://guptadental.duckdns.org/account-deletion
 get_website_user_home_page = "gupta_dental.website.guest_home"
 
 # website user home page (by Role)

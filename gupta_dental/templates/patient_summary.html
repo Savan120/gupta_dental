@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Patient Summary</title>
+    <style>
+        body { color: #20262e; font: 11pt sans-serif; line-height: 1.45; overflow-wrap: break-word; }
+        h1 { margin: 0; font-size: 22pt; }
+        h2 { margin: 24px 0 8px; font-size: 14pt; page-break-after: avoid; }
+        h3 { margin: 16px 0 4px; font-size: 12pt; page-break-after: avoid; }
+        p { margin: 4px 0; }
+        .masthead { border-bottom: 2px solid #234942; padding-bottom: 12px; }
+        .muted { color: #52606b; }
+        .text { white-space: pre-wrap; word-wrap: break-word; }
+        table { border-collapse: collapse; width: 100%; table-layout: fixed; margin: 6px 0; }
+        td, th { text-align: left; vertical-align: top; padding: 6px 8px; word-wrap: break-word; }
+        th { background: #edf3f1; }
+        td { border-bottom: 1px solid #d9e0dd; }
+        tr { page-break-inside: avoid; }
+        .label { font-weight: bold; }
+    </style>
+</head>
+<body>
+{% autoescape true %}
+    <div class="masthead">
+        <p class="label">{{ clinic.clinic_name or "Gupta Dental" }}</p>
+        {% if clinic.address or clinic.phone %}<p class="muted">{{ clinic.address or "" }} {{ clinic.phone or "" }}</p>{% endif %}
+        <h1>Patient Summary</h1>
+    </div>
+    <h2>{{ patient.full_name }} <span class="muted">({{ patient.name }})</span></h2>
+    <table>
+        <tr><td><b>Phone</b><br>{{ patient.phone or "—" }}</td><td><b>WhatsApp</b><br>{{ patient.whatsapp_number or "—" }}</td></tr>
+        <tr><td><b>Gender / Age</b><br>{{ patient.gender or "—" }} / {{ patient.age or "—" }}</td>
+            <td><b>Consulting Doctor</b><br>{{ doctor_names.get(patient.consulting_doctor, patient.consulting_doctor or "Unassigned") }}</td></tr>
+        <tr><td><b>Created By</b><br>{{ patient.created_by_name or "—" }}</td>
+            <td><b>Next Visit</b><br>{{ patient.next_visit_date or "—" }}</td></tr>
+    </table>
+    {% if patient.address %}<p class="text"><b>Address:</b> {{ patient.address }}</p>{% endif %}
+    {% if patient.medical_alert %}<p class="text"><b>Medical Alert:</b> {{ patient.medical_alert }}</p>{% endif %}
+
+    <h2>Visit History</h2>
+    {% for visit in patient.visits %}
+        <h3>{{ visit.visit_date }} · {{ doctor_names.get(visit.consulting_doctor, visit.consulting_doctor or "Unassigned") }}</h3>
+        {% if visit.chief_complaint %}<p class="text"><b>Complaint:</b> {{ visit.chief_complaint }}</p>{% endif %}
+        {% if visit.diagnosis %}<p class="text"><b>Diagnosis:</b> {{ visit.diagnosis }}</p>{% endif %}
+        {% if visit.notes %}<p class="text"><b>Notes:</b> {{ visit.notes }}</p>{% endif %}
+        {% if treatments.get(visit.visit_no) or medicines.get(visit.visit_no) %}
+            <table>
+                <thead><tr><th style="width: 52%">Treatment / Medicine</th><th>Quantity</th><th>Amount</th></tr></thead>
+                <tbody>
+                {% for row in treatments.get(visit.visit_no, []) %}
+                    <tr><td>{{ row.treatment or "Treatment" }}{% if row.tooth_no %}, tooth {{ row.tooth_no }}{% endif %}</td><td>{{ row.qty }}</td><td>{{ "%.2f"|format(row.amount or 0) }}</td></tr>
+                {% endfor %}
+                {% for row in medicines.get(visit.visit_no, []) %}
+                    <tr><td>{{ row.item }}{% if row.dosage %}, {{ row.dosage }}{% endif %}{% if row.days %}, {{ row.days }} days{% endif %}</td><td>{{ row.qty }}</td><td>{{ "%.2f"|format(row.amount or 0) }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+        <p><b>Billed:</b> {{ "%.2f"|format(visit.net_amount or 0) }} · <b>Paid:</b> {{ "%.2f"|format(visit.paid_amount or 0) }} · <b>Due:</b> {{ "%.2f"|format(visit.balance or 0) }}</p>
+    {% else %}
+        <p class="muted">No visits recorded.</p>
+    {% endfor %}
+
+    <h2>Account Summary</h2>
+    <table>
+        <thead><tr><th>Billed</th><th>Received</th><th>Due</th><th>Advance</th></tr></thead>
+        <tbody><tr>
+            <td>{{ "%.2f"|format(patient.total_billed or 0) }}</td>
+            <td>{{ "%.2f"|format(patient.total_paid or 0) }}</td>
+            <td>{{ "%.2f"|format(patient.total_due or 0) }}</td>
+            <td>{{ "%.2f"|format(patient.advance_balance or 0) }}</td>
+        </tr></tbody>
+    </table>
+{% endautoescape %}
+</body>
+</html>

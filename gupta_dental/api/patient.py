@@ -1,0 +1,67 @@
+from base64 import b64encode
+from collections import defaultdict
+
+import frappe
+from frappe.utils import today
+from frappe.utils.pdf import get_pdf
+
+from .utils import IDENTITY, PATIENT, check, patient_doc, payload, pick
+
+
+@frappe.whitelist(methods=["GET", "POST"])
+def get_list(search: str = "", view: str = "all", start: int = 0, limit: int = 20):
+    check()
+    filters = {}
+    if view == "due":
+        filters["total_due"] = [">", 0]
+    elif view == "followup":
+        filters["next_visit_date"] = ["<=", today()]
+    elif view != "all":
+        frappe.throw("Invalid patient view.")
+    return frappe.get_list(
+        PATIENT, filters=filters,
+        or_filters={field: ["like", f"%{search}%"] for field in ("full_name", "phone", "name")} if search else None,
+        fields=["name", *IDENTITY, "consulting_doctor", "full_name", "owner", "created_by_name",
+                "total_billed", "total_paid", "total_due",
+                "advance_balance", "visit_count", "last_visit_date", "next_visit_date"],
+        order_by="modified desc, name desc", start=max(0, start), page_length=max(1, min(limit, 100)),
+    )
+
+
+@frappe.whitelist(methods=["GET", "POST"])
+def get(name: str):
+    return payload(patient_doc(name))
+
+
+@frappe.whitelist(methods=["POST"])
+def download_pdf(name: str):
+    doc = patient_doc(name)
+    patient = payload(doc)
+    clinic = frappe.db.get_singles_dict("Dental Clinic Settings")
+    doctors = {doc.consulting_doctor, *(row.consulting_doctor for row in doc.visits)} - {None, ""}
+    doctor_names = dict(frappe.get_all("User", filters={"name": ["in", sorted(doctors)]},
+                                      fields=["name", "full_name"], as_list=True)) if doctors else {}
+    treatments, medicines = defaultdict(list), defaultdict(list)
+    for row in doc.visit_treatments:
+        treatments[row.visit_no].append(row)
+    for row in doc.visit_medicines:
+        medicines[row.visit_no].append(row)
+    html = frappe.render_template("gupta_dental/templates/patient_summary.html", {
+        "patient": patient, "clinic": clinic, "doctor_names": doctor_names,
+        "treatments": treatments, "medicines": medicines,
+    })
+    pdf = get_pdf(html, {"page-size": "A4", "margin-top": "13mm", "margin-bottom": "13mm"})
+    return {
+        "filename": f"Patient-{doc.name}.pdf",
+        "mime_type": "application/pdf",
+        "file_base64": b64encode(pdf).decode("ascii"),
+    }
+
+
+@frappe.whitelist(methods=["POST"])
+def save(data: dict, name: str | None = None):
+    check()
+    doc = patient_doc(name, "write") if name else frappe.new_doc(PATIENT)
+    doc.update(pick(data, (*IDENTITY, "consulting_doctor")))
+    doc.save()
+    return payload(doc)

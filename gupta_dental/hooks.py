@@ -1,4 +1,9 @@
 app_name = "gupta_dental"
+required_apps = ["erpnext"]
+before_install = "gupta_dental.install.before_install"
+after_install = "gupta_dental.install.after_install"
+after_migrate = "gupta_dental.install.after_migrate"
+scheduler_events = {"all": ["gupta_dental.api.drive.schedule_backups"]}
 app_title = "Gupta Dental"
 app_publisher = "Solufy"
 app_description = "Dental clinic patient, visit and payment management"

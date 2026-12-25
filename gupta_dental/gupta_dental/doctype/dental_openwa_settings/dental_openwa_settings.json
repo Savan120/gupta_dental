@@ -1,0 +1,38 @@
+{
+  "doctype": "DocType",
+  "name": "Dental OpenWA Settings",
+  "module": "Gupta Dental",
+  "engine": "InnoDB",
+  "issingle": 1,
+  "field_order": ["gateway_url", "session_id", "api_key", "require_whatsapp_otp"],
+  "fields": [
+    {
+      "fieldname": "gateway_url",
+      "fieldtype": "Data",
+      "label": "Gateway URL",
+      "description": "OpenWA origin without /api. Use HTTPS or loopback HTTP."
+    },
+    {
+      "fieldname": "session_id",
+      "fieldtype": "Data",
+      "label": "Session ID",
+      "description": "Use the ID of the paired WhatsApp session."
+    },
+    {
+      "fieldname": "api_key",
+      "fieldtype": "Password",
+      "label": "API Key",
+      "no_copy": 1
+    },
+    {
+      "fieldname": "require_whatsapp_otp",
+      "fieldtype": "Check",
+      "label": "Require WhatsApp OTP for Mobile Login",
+      "default": "0",
+      "description": "Enable after testing OTP delivery. Existing mobile tokens stay valid."
+    }
+  ],
+  "permissions": [
+    {"role": "System Manager", "read": 1, "write": 1}
+  ]
+}

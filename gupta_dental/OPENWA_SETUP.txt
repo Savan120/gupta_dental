@@ -1,0 +1,113 @@
+Gupta Dental OpenWA Setup
+=========================
+
+What you need
+-------------
+1. A server that runs OpenWA. For a setup without Docker, use Git, npm, and Node.js 22.19 or newer.
+2. A clinic WhatsApp account and the phone that can scan its Linked Devices QR code.
+3. The OpenWA server URL and the ID of a paired session.
+4. An OpenWA API key with permission to send text through that session.
+5. A System Manager account in ERPNext Desk.
+
+OpenWA is self-hosted and has no per-message software fee. It uses unofficial
+WhatsApp integration. A session can disconnect or WhatsApp can restrict the account.
+
+1. Start OpenWA and pair the number
+---------------------------------
+1. Install OpenWA using the source steps below. If you use Docker, see:
+   https://docs.open-wa.org/getting-started/quick-start
+2. Open the OpenWA dashboard. The default port is 2785.
+   On a remote server, use a private tunnel or an HTTPS reverse proxy.
+3. Sign in to the OpenWA dashboard with its administrator API key.
+4. Create and start a session named Gupta Dental.
+5. On the WhatsApp phone, open Linked Devices and choose Link a device.
+6. Scan the session QR code and wait for the session to show Ready.
+7. Copy the session ID. Use the ID, which is usually a UUID, instead of the display name.
+8. Create a separate Operator API key for Gupta Dental. Limit it to the clinic session.
+   Give it the messages:send permission.
+
+OpenWA setup and pairing reference:
+https://docs.open-wa.org/getting-started/first-session
+https://docs.open-wa.org/guides/dashboard
+
+Run from source without Docker
+------------------------------
+Run these commands in a separate directory outside the Frappe bench.
+Replace RELEASE_TAG with a published tag such as v0.41.5.
+
+    node --version
+    npm --version
+    git clone --branch RELEASE_TAG https://github.com/rmyndharis/OpenWA.git
+    cd OpenWA
+    npm install
+    npm run build
+    npm run dashboard:build
+    AUTO_START_SESSIONS=true CSP_UPGRADE_INSECURE_REQUESTS=false npm run start:prod
+
+The startup command above is for a private HTTP setup. Block public inbound
+traffic on port 2785 because a source install listens on all interfaces.
+For remote dashboard access, use an SSH tunnel or an HTTPS reverse proxy.
+Leave CSP_UPGRADE_INSECURE_REQUESTS at its default if the dashboard uses HTTPS.
+
+Open http://127.0.0.1:2785 on the OpenWA host or through the SSH tunnel.
+Find the first administrator key in data/.api-key. Keep it private.
+Use the pairing and Operator key steps above. Keep the data directory between restarts.
+For an always-on installation, run OpenWA under a service manager such as systemd.
+
+The default WhatsApp engine uses Chromium. See the source installation guide
+for browser prerequisites and the browserless Baileys engine option.
+https://docs.open-wa.org/getting-started/installation
+https://github.com/rmyndharis/OpenWA/releases
+
+2. Configure the ERPNext site
+-----------------------------
+1. Sign in to ERPNext Desk on the clinic site as a System Manager.
+2. Search for Dental OpenWA Settings and open the form.
+3. Enter Gateway URL, for example http://127.0.0.1:2785 on the same host.
+4. Enter the paired Session ID and the Operator API Key.
+5. Leave Require WhatsApp OTP for Mobile Login off and save.
+
+When the updated Android app is available, use Settings > OpenWA Settings
+with a System Manager account that can sign in to Gupta Dental.
+Leave the API key field blank when you want to keep the saved key.
+
+Use the loopback URL only when Frappe can reach OpenWA on the same host.
+Use the gateway's HTTPS origin if it runs on a different host.
+Enter the origin without /api. Gupta Dental adds the API path.
+ERPNext stores the API key in an encrypted Password field. Keep the key out of
+the Android app and Git. Save changes in Desk to apply them.
+
+3. Configure phone numbers in ERPNext
+------------------------------------
+1. Open each clinic staff User in Desk.
+2. Set Mobile No to the user's WhatsApp number with the country code.
+3. On patient records, set WhatsApp Number for reminders and receipts.
+   Gupta Dental uses the patient Phone field when WhatsApp Number is blank.
+4. Use a country code for any number outside India.
+   Gupta Dental adds India's country code to a local 10-digit number.
+
+4. Test before requiring OTP
+----------------------------
+1. From the ERPNext server, check gateway reachability:
+
+   curl -fsS http://127.0.0.1:2785/api/health
+
+   Replace the origin if OpenWA runs elsewhere. Health does not confirm pairing.
+2. In OpenWA, check that the clinic session is Ready.
+3. Send a test reminder to a clinic-controlled recipient using the updated app.
+   Confirm receipt on the recipient's phone.
+4. Test password plus WhatsApp code login with a clinic staff user.
+5. Keep Require WhatsApp OTP for Mobile Login off until delivery and fallback are verified.
+6. Turn it on and save if all new Gupta Dental logins require OTP.
+   This blocks the app's password-only endpoint and leaves existing API tokens valid.
+
+Troubleshooting
+---------------
+- Connection refused: check OpenWA, the port, and connectivity from the ERPNext server.
+- OpenWA 401 or 403: check the key, session access, and send permission.
+- OpenWA 404: check the Session ID and remove /api from Gateway URL.
+- Session disconnected: reconnect it in the OpenWA dashboard and scan a new QR if asked.
+- OTP not received: verify User > Mobile No and confirm the clinic session is Ready.
+
+Android calls ERPNext, and ERPNext sends through OpenWA.
+See ../MOBILE_CLAUDE_PROMPT.md in the app repository for the mobile API routes.

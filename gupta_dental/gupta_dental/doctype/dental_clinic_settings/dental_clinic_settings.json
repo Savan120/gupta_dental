@@ -1,0 +1,60 @@
+{
+  "doctype": "DocType",
+  "name": "Dental Clinic Settings",
+  "module": "Gupta Dental",
+  "engine": "InnoDB",
+  "field_order": [
+    "clinic_name",
+    "phone",
+    "address",
+    "upi_id"
+  ],
+  "fields": [
+    {
+      "fieldname": "clinic_name",
+      "label": "Clinic Name",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "phone",
+      "label": "Phone",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "address",
+      "label": "Address",
+      "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "upi_id",
+      "label": "Upi Id",
+      "fieldtype": "Data"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1
+    },
+    {
+      "role": "Dental Clinic User",
+      "read": 1
+    },
+    {
+      "role": "Dental Clinic Owner",
+      "read": 1
+    },
+    {
+      "role": "Dental Clinic Doctor",
+      "read": 1
+    },
+    {
+      "role": "Dental Clinic Staff",
+      "read": 1
+    }
+  ],
+  "issingle": 1
+}

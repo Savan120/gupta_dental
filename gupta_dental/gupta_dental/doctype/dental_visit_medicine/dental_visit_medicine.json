@@ -1,0 +1,57 @@
+{
+  "doctype": "DocType",
+  "name": "Dental Visit Medicine",
+  "module": "Gupta Dental",
+  "engine": "InnoDB",
+  "field_order": [
+    "visit_no",
+    "item",
+    "dosage",
+    "days",
+    "qty",
+    "rate",
+    "amount"
+  ],
+  "fields": [
+    {
+      "fieldname": "visit_no",
+      "label": "Visit No",
+      "fieldtype": "Data",
+      "reqd": 1
+    },
+    {
+      "fieldname": "item",
+      "label": "Item",
+      "fieldtype": "Link",
+      "options": "Item"
+    },
+    {
+      "fieldname": "dosage",
+      "label": "Dosage",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "days",
+      "label": "Days",
+      "fieldtype": "Int"
+    },
+    {
+      "fieldname": "qty",
+      "label": "Qty",
+      "fieldtype": "Float"
+    },
+    {
+      "fieldname": "rate",
+      "label": "Rate",
+      "fieldtype": "Currency"
+    },
+    {
+      "fieldname": "amount",
+      "label": "Amount",
+      "fieldtype": "Currency",
+      "read_only": 1
+    }
+  ],
+  "istable": 1,
+  "permissions": []
+}

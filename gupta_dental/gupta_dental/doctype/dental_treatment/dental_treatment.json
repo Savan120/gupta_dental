@@ -1,0 +1,69 @@
+{
+  "doctype": "DocType",
+  "name": "Dental Treatment",
+  "module": "Gupta Dental",
+  "engine": "InnoDB",
+  "field_order": [
+    "treatment_name",
+    "category",
+    "default_rate",
+    "disabled"
+  ],
+  "fields": [
+    {
+      "fieldname": "treatment_name",
+      "label": "Treatment Name",
+      "fieldtype": "Data",
+      "reqd": 1
+    },
+    {
+      "fieldname": "category",
+      "label": "Category",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "default_rate",
+      "label": "Default Rate",
+      "fieldtype": "Currency"
+    },
+    {
+      "fieldname": "disabled",
+      "label": "Disabled",
+      "fieldtype": "Check"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1
+    },
+    {
+      "role": "Dental Clinic User",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    },
+    {
+      "role": "Dental Clinic Owner",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    },
+    {
+      "role": "Dental Clinic Doctor",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    },
+    {
+      "role": "Dental Clinic Staff",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    }
+  ],
+  "autoname": "field:treatment_name"
+}

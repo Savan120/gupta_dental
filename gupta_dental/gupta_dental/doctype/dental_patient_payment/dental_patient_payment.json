@@ -1,0 +1,58 @@
+{
+  "doctype": "DocType",
+  "name": "Dental Patient Payment",
+  "module": "Gupta Dental",
+  "engine": "InnoDB",
+  "field_order": [
+    "payment_date",
+    "amount",
+    "mode",
+    "visit_no",
+    "reference_no",
+    "received_by",
+    "client_ref"
+  ],
+  "fields": [
+    {
+      "fieldname": "payment_date",
+      "label": "Payment Date",
+      "fieldtype": "Date",
+      "reqd": 1
+    },
+    {
+      "fieldname": "amount",
+      "label": "Amount",
+      "fieldtype": "Currency",
+      "reqd": 1
+    },
+    {
+      "fieldname": "mode",
+      "label": "Mode",
+      "fieldtype": "Select",
+      "options": "Cash\nUPI\nCard\nBank Transfer\nOther"
+    },
+    {
+      "fieldname": "visit_no",
+      "label": "Visit No",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "reference_no",
+      "label": "Reference No",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "received_by",
+      "label": "Received By",
+      "fieldtype": "Link",
+      "options": "User"
+    },
+    {
+      "fieldname": "client_ref",
+      "label": "Client Ref",
+      "fieldtype": "Data"
+    }
+  ],
+  "istable": 1,
+  "permissions": []
+}

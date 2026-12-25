@@ -1,0 +1,95 @@
+import frappe
+from frappe.model.document import Document
+from frappe.utils import flt, today
+from gupta_dental.install import DOCTOR_ROLE
+
+
+class DentalPatient(Document):
+    def before_validate(self):
+        previous = self.get_doc_before_save()
+        if previous and previous.created_by_name:
+            self.created_by_name = previous.created_by_name
+        else:
+            creator = previous.owner if previous else frappe.session.user
+            self.created_by_name = frappe.db.get_value("User", creator, "full_name") or creator
+
+    def validate(self):
+        self.validate_consulting_doctors()
+        self.full_name = " ".join(filter(None, (self.first_name, self.last_name)))
+        visits = {row.visit_no: row for row in self.visits}
+        if len(visits) != len(self.visits):
+            frappe.throw("Visit numbers must be unique.")
+        for visit in self.visits:
+            visit.net_amount = 0
+            if flt(visit.discount) < 0:
+                frappe.throw("Discount cannot be negative.")
+        for row in (*self.visit_treatments, *self.visit_medicines):
+            if row.visit_no not in visits or flt(row.qty) <= 0 or flt(row.rate) < 0:
+                frappe.throw("Each bill line needs a valid visit, positive quantity and nonnegative rate.")
+            row.amount = flt(row.qty * flt(row.rate), 2)
+            visits[row.visit_no].net_amount += row.amount
+        for visit in self.visits:
+            visit.net_amount = max(0, flt(visit.net_amount - flt(visit.discount), 2))
+            visit.balance = visit.net_amount
+            visit.paid_amount = 0
+
+        self.allocate_payments(visits)
+        self.visit_count = len(visits)
+        self.last_visit_date = max((v.visit_date for v in self.visits), default=None)
+        self.next_visit_date = min(
+            (v.next_visit_date for v in self.visits
+             if v.next_visit_date and str(v.next_visit_date) >= today()),
+            default=None,
+        )
+
+    def validate_consulting_doctors(self):
+        previous = self.get_doc_before_save()
+        old_doctor = previous.consulting_doctor if previous else None
+        old_visits = {row.name: row.consulting_doctor for row in previous.visits} if previous else {}
+        changed = {self.consulting_doctor} if self.consulting_doctor != old_doctor else set()
+        for visit in self.visits:
+            if visit.consulting_doctor != old_visits.get(visit.name):
+                changed.add(visit.consulting_doctor)
+        changed.difference_update({None, ""})
+        if not changed:
+            return
+        doctors = set(frappe.get_all("Has Role", filters={
+            "parenttype": "User", "parentfield": "roles", "role": DOCTOR_ROLE,
+            "parent": ["in", sorted(changed)],
+        }, pluck="parent"))
+        active = set(frappe.get_all("User", filters={"name": ["in", sorted(doctors)], "enabled": 1},
+                                    pluck="name")) if doctors else set()
+        if changed - active:
+            frappe.throw("Select an active Dental Clinic Doctor.")
+
+    def allocate_payments(self, visits):
+        ordered = sorted(self.visits, key=lambda visit: (visit.visit_date, visit.idx))
+        self.advance_balance = self.total_paid = 0
+        refs = set()
+        for payment in self.payments:
+            if flt(payment.amount) <= 0 or (payment.visit_no and payment.visit_no not in visits):
+                frappe.throw("Payment needs a positive amount and a valid visit if specified.")
+            if payment.client_ref:
+                if payment.client_ref in refs:
+                    frappe.throw("Payment reference already exists.")
+                refs.add(payment.client_ref)
+            remaining = flt(payment.amount, 2)
+            self.total_paid += remaining
+            preferred = visits.get(payment.visit_no)
+            targets = [preferred, *(v for v in ordered if v != preferred)] if preferred else ordered
+            for visit in targets:
+                amount = min(remaining, visit.balance)
+                visit.balance = flt(visit.balance - amount, 2)
+                visit.paid_amount = flt(visit.paid_amount + amount, 2)
+                remaining = flt(remaining - amount, 2)
+                if not remaining:
+                    break
+            self.advance_balance += remaining
+        for visit in ordered:
+            visit.payment_status = (
+                "Paid" if not visit.balance else "Partly Paid" if visit.paid_amount else "Unpaid"
+            )
+        self.total_billed = flt(sum(v.net_amount for v in ordered), 2)
+        self.total_due = flt(sum(v.balance for v in ordered), 2)
+        self.total_paid = flt(self.total_paid, 2)
+        self.advance_balance = flt(self.advance_balance, 2)

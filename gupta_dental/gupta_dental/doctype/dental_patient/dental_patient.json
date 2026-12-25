@@ -1,0 +1,194 @@
+{
+  "doctype": "DocType",
+  "name": "Dental Patient",
+  "module": "Gupta Dental",
+  "engine": "InnoDB",
+  "field_order": [
+    "first_name",
+    "last_name",
+    "full_name",
+    "created_by_name",
+    "consulting_doctor",
+    "phone",
+    "whatsapp_number",
+    "gender",
+    "age",
+    "address",
+    "medical_alert",
+    "total_billed",
+    "total_paid",
+    "total_due",
+    "advance_balance",
+    "visit_count",
+    "last_visit_date",
+    "next_visit_date",
+    "visits",
+    "visit_treatments",
+    "visit_medicines",
+    "payments"
+  ],
+  "fields": [
+    {
+      "fieldname": "first_name",
+      "label": "First Name",
+      "fieldtype": "Data",
+      "reqd": 1
+    },
+    {
+      "fieldname": "last_name",
+      "label": "Last Name",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "full_name",
+      "label": "Full Name",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "created_by_name",
+      "label": "Created By",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "fieldname": "consulting_doctor",
+      "label": "Consulting Doctor",
+      "fieldtype": "Link",
+      "options": "User"
+    },
+    {
+      "fieldname": "phone",
+      "label": "Phone",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "whatsapp_number",
+      "label": "Whatsapp Number",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "gender",
+      "label": "Gender",
+      "fieldtype": "Select",
+      "options": "\nFemale\nMale\nOther"
+    },
+    {
+      "fieldname": "age",
+      "label": "Age",
+      "fieldtype": "Int"
+    },
+    {
+      "fieldname": "address",
+      "label": "Address",
+      "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "medical_alert",
+      "label": "Medical Alert",
+      "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "total_billed",
+      "label": "Total Billed",
+      "fieldtype": "Currency",
+      "read_only": 1
+    },
+    {
+      "fieldname": "total_paid",
+      "label": "Total Paid",
+      "fieldtype": "Currency",
+      "read_only": 1
+    },
+    {
+      "fieldname": "total_due",
+      "label": "Total Due",
+      "fieldtype": "Currency",
+      "read_only": 1
+    },
+    {
+      "fieldname": "advance_balance",
+      "label": "Advance Balance",
+      "fieldtype": "Currency",
+      "read_only": 1
+    },
+    {
+      "fieldname": "visit_count",
+      "label": "Visit Count",
+      "fieldtype": "Int",
+      "read_only": 1
+    },
+    {
+      "fieldname": "last_visit_date",
+      "label": "Last Visit Date",
+      "fieldtype": "Date",
+      "read_only": 1
+    },
+    {
+      "fieldname": "next_visit_date",
+      "label": "Next Visit Date",
+      "fieldtype": "Date",
+      "read_only": 1
+    },
+    {
+      "fieldname": "visits",
+      "label": "Visits",
+      "fieldtype": "Table",
+      "options": "Dental Patient Visit"
+    },
+    {
+      "fieldname": "visit_treatments",
+      "label": "Visit Treatments",
+      "fieldtype": "Table",
+      "options": "Dental Visit Treatment"
+    },
+    {
+      "fieldname": "visit_medicines",
+      "label": "Visit Medicines",
+      "fieldtype": "Table",
+      "options": "Dental Visit Medicine"
+    },
+    {
+      "fieldname": "payments",
+      "label": "Payments",
+      "fieldtype": "Table",
+      "options": "Dental Patient Payment"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1
+    },
+    {
+      "role": "Dental Clinic User",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    },
+    {
+      "role": "Dental Clinic Owner",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    },
+    {
+      "role": "Dental Clinic Doctor",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    },
+    {
+      "role": "Dental Clinic Staff",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    }
+  ],
+  "autoname": "GDC-.#####",
+  "title_field": "full_name"
+}

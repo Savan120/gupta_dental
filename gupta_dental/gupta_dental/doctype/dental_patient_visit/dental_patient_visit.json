@@ -1,0 +1,91 @@
+{
+  "doctype": "DocType",
+  "name": "Dental Patient Visit",
+  "module": "Gupta Dental",
+  "engine": "InnoDB",
+  "field_order": [
+    "visit_no",
+    "visit_date",
+    "consulting_doctor",
+    "next_visit_date",
+    "chief_complaint",
+    "diagnosis",
+    "notes",
+    "discount",
+    "net_amount",
+    "paid_amount",
+    "balance",
+    "payment_status"
+  ],
+  "fields": [
+    {
+      "fieldname": "visit_no",
+      "label": "Visit No",
+      "fieldtype": "Data",
+      "reqd": 1
+    },
+    {
+      "fieldname": "visit_date",
+      "label": "Visit Date",
+      "fieldtype": "Date",
+      "reqd": 1
+    },
+    {
+      "fieldname": "consulting_doctor",
+      "label": "Consulting Doctor",
+      "fieldtype": "Link",
+      "options": "User"
+    },
+    {
+      "fieldname": "next_visit_date",
+      "label": "Next Visit Date",
+      "fieldtype": "Date"
+    },
+    {
+      "fieldname": "chief_complaint",
+      "label": "Chief Complaint",
+      "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "diagnosis",
+      "label": "Diagnosis",
+      "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "notes",
+      "label": "Notes",
+      "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "discount",
+      "label": "Discount",
+      "fieldtype": "Currency"
+    },
+    {
+      "fieldname": "net_amount",
+      "label": "Net Amount",
+      "fieldtype": "Currency",
+      "read_only": 1
+    },
+    {
+      "fieldname": "paid_amount",
+      "label": "Paid Amount",
+      "fieldtype": "Currency",
+      "read_only": 1
+    },
+    {
+      "fieldname": "balance",
+      "label": "Balance",
+      "fieldtype": "Currency",
+      "read_only": 1
+    },
+    {
+      "fieldname": "payment_status",
+      "label": "Payment Status",
+      "fieldtype": "Data",
+      "read_only": 1
+    }
+  ],
+  "istable": 1,
+  "permissions": []
+}

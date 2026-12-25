@@ -1,0 +1,51 @@
+{
+  "doctype": "DocType",
+  "name": "Dental Visit Treatment",
+  "module": "Gupta Dental",
+  "engine": "InnoDB",
+  "field_order": [
+    "visit_no",
+    "treatment",
+    "qty",
+    "rate",
+    "tooth_no",
+    "amount"
+  ],
+  "fields": [
+    {
+      "fieldname": "visit_no",
+      "label": "Visit No",
+      "fieldtype": "Data",
+      "reqd": 1
+    },
+    {
+      "fieldname": "treatment",
+      "label": "Treatment",
+      "fieldtype": "Link",
+      "options": "Dental Treatment"
+    },
+    {
+      "fieldname": "qty",
+      "label": "Qty",
+      "fieldtype": "Float"
+    },
+    {
+      "fieldname": "rate",
+      "label": "Rate",
+      "fieldtype": "Currency"
+    },
+    {
+      "fieldname": "tooth_no",
+      "label": "Tooth No",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "amount",
+      "label": "Amount",
+      "fieldtype": "Currency",
+      "read_only": 1
+    }
+  ],
+  "istable": 1,
+  "permissions": []
+}

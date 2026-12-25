@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.guptadental.clinic",
+      "sha256_cert_fingerprints": [
+        "F4:69:31:5B:17:82:40:FB:5E:E7:8B:64:C0:84:6F:3F:AD:D7:E0:C7:6F:13:06:CD:D0:E9:A4:FF:E1:59:2F:8E"
+      ]
+    }
+  }
+]

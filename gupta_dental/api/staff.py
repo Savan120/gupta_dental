@@ -2,6 +2,7 @@ import frappe
 from frappe.utils import validate_email_address
 
 from gupta_dental.install import CLINIC_ROLES, MANAGER_ROLE, OWNER_ROLE, ROLE
+from gupta_dental.services.phone import phone_digits, users_by_phone
 
 FIELDS = ("name", "email", "first_name", "last_name", "full_name", "mobile_no", "enabled")
 ASSIGNABLE_ROLES = set(CLINIC_ROLES)
@@ -56,9 +57,16 @@ def save_user(email: str, first_name: str, roles: list[str], last_name: str = ""
         user.update({"email": email, "send_welcome_email": 0, "user_type": "System User"})
     elif password:
         frappe.throw("Use ERPNext Desk to reset an existing user's password.")
+    number = phone_digits(mobile_no)
+    if mobile_no.strip() and not number:
+        frappe.throw("Enter a valid mobile number.")
+    if number:
+        frappe.db.get_value("Role", ROLE, "name", for_update=True)
+    if number and any(row.name != email and phone_digits(row.mobile_no) == number for row in users_by_phone()):
+        frappe.throw("This mobile number is assigned to another enabled user.")
     user.update({
         "first_name": first_name.strip(), "last_name": last_name.strip(),
-        "mobile_no": mobile_no.strip(), "enabled": int(enabled),
+        "mobile_no": "+" + number if number else "", "enabled": int(enabled),
     })
     if password:
         user.new_password = password

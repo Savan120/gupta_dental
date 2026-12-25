@@ -4,7 +4,7 @@
   "module": "Gupta Dental",
   "engine": "InnoDB",
   "issingle": 1,
-  "field_order": ["gateway_url", "session_id", "api_key", "require_whatsapp_otp"],
+  "field_order": ["gateway_url", "session_id", "api_key", "require_whatsapp_otp", "allow_mobile_otp_login"],
   "fields": [
     {
       "fieldname": "gateway_url",
@@ -30,6 +30,12 @@
       "label": "Require WhatsApp OTP for Mobile Login",
       "default": "0",
       "description": "Enable after testing OTP delivery. Existing mobile tokens stay valid."
+    },
+    {
+      "fieldname": "allow_mobile_otp_login",
+      "fieldtype": "Check",
+      "label": "Allow Login with Mobile Number and OTP",
+      "default": "1"
     }
   ],
   "permissions": [

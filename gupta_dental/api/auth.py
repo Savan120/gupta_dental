@@ -4,12 +4,13 @@ from frappe.twofactor import should_run_2fa
 
 from gupta_dental.install import CLINIC_ROLES, ROLE, REPORT_ROLES, OWNER_ROLE
 from gupta_dental.gupta_dental.doctype.dental_openwa_settings.dental_openwa_settings import require_otp
+from gupta_dental.services.phone import find_mobile_user, looks_like_phone, phone_digits
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 def login(usr: str, pwd: str):
     if require_otp():
-        frappe.throw("Use WhatsApp verification to sign in.", frappe.AuthenticationError)
+        frappe.throw("Use WhatsApp OTP verification to sign in.", frappe.AuthenticationError)
     return issue_token(authenticate_staff(usr, pwd))
 
 
@@ -18,20 +19,27 @@ def authenticate_staff(usr, pwd):
         frappe.throw("Password login is disabled.", frappe.AuthenticationError)
     manager = LoginManager.__new__(LoginManager)
     manager.run_trigger("before_login")
+    if looks_like_phone(usr):
+        usr = find_mobile_user(phone_digits(usr))
+        if not usr:
+            frappe.throw("Invalid login credentials.", frappe.AuthenticationError)
     manager.authenticate(usr, pwd)
-    validate_staff(manager.user)
-    manager.validate_hour()
+    validate_staff(manager.user, check_hours=True)
     if manager.force_user_to_reset_password():
         frappe.throw("Reset your password in Desk first.", frappe.AuthenticationError)
     return manager.user
 
 
-def validate_staff(user):
+def validate_staff(user, *, check_hours=False):
     if should_run_2fa(user):
         frappe.throw("Two-factor login is on.", frappe.AuthenticationError)
     if not frappe.db.get_value("User", user, "enabled") or not set((ROLE, *CLINIC_ROLES)).intersection(frappe.get_roles(user)):
         frappe.throw("Give this user the role Dental Clinic User", frappe.PermissionError)
     validate_ip_address(user)
+    if check_hours:
+        manager = LoginManager.__new__(LoginManager)
+        manager.user = user
+        manager.validate_hour()
 
 
 def issue_token(name):

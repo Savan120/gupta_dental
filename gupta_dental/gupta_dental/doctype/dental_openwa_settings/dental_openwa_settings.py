@@ -25,7 +25,7 @@ class DentalOpenWASettings(Document):
             valid_port = url.port is None or url.port > 0
         except ValueError:
             frappe.throw("Enter a valid OpenWA gateway URL.")
-        loopback = url.hostname in {"localhost", "127.0.0.1", "::1"}
+        loopback = url.hostname == "127.0.0.1"
         if (not url.hostname or not valid_port or url.username is not None or url.path
                 or url.query or url.fragment or not (url.scheme == "https" or (loopback and url.scheme == "http"))):
             frappe.throw("Enter the OpenWA HTTPS origin, or loopback HTTP, without a path or credentials.")

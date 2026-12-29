@@ -1,3 +1,5 @@
+from math import isfinite
+
 import frappe
 from frappe.utils import flt
 
@@ -88,3 +90,48 @@ def create_medicine(item_name):
                          item_group="Medicine", stock_uom=uom, is_stock_item=0)
     doc.insert(ignore_permissions=True)
     return {"name": doc.name, "item_name": doc.item_name, "standard_rate": doc.standard_rate}
+
+
+@frappe.whitelist(methods=["POST"])
+def save_medicine(item: str, standard_rate: float):
+    check()
+    # The clinic grants catalog editing through Dental Treatment, without broad Item access.
+    frappe.has_permission("Dental Treatment", "write", throw=True)
+    if not isfinite(standard_rate) or standard_rate < 0:
+        frappe.throw("Medicine price must be a finite, nonnegative amount.")
+
+    medicine = frappe.get_doc("Item", item, for_update=True)
+    if medicine.item_group != "Medicine" or medicine.disabled:
+        frappe.throw("Select an active medicine.")
+
+    rate = flt(standard_rate, medicine.precision("standard_rate"))
+    frappe.db.set_value("Item", medicine.name, "standard_rate", rate)
+    price = current_selling_price(medicine)
+    if price:
+        frappe.db.set_value("Item Price", price, "price_list_rate", rate)
+    return {"name": medicine.name, "item_name": medicine.item_name, "standard_rate": rate}
+
+
+def current_selling_price(medicine):
+    price_list = medicine.get_selling_price_list()
+    if not price_list:
+        return None
+
+    # Leave expired, future, customer, batch and bulk prices untouched.
+    price = frappe.qb.DocType("Item Price")
+    today = frappe.utils.today()
+    rows = (
+        frappe.qb.from_(price).select(price.name)
+        .where((price.item_code == medicine.name) & (price.price_list == price_list) & (price.selling == 1))
+        .where((price.uom == medicine.stock_uom) | price.uom.isnull() | (price.uom == ""))
+        .where(price.customer.isnull() | (price.customer == ""))
+        .where(price.supplier.isnull() | (price.supplier == ""))
+        .where(price.batch_no.isnull() | (price.batch_no == ""))
+        .where(price.packing_unit.isnull() | (price.packing_unit <= 1))
+        .where(price.valid_from.isnull() | (price.valid_from <= today))
+        .where(price.valid_upto.isnull() | (price.valid_upto >= today))
+        .orderby(price.valid_from, order=frappe.qb.desc)
+        .orderby(price.modified, order=frappe.qb.desc)
+        .limit(1).for_update()
+    ).run()
+    return rows[0][0] if rows else None

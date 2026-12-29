@@ -161,7 +161,7 @@ def receipt_details(doc, visit):
                     label += f", {row.dosage}"
                 if row.days:
                     label += f", {row.days} days"
-                if not flt(row.rate):
+                if flt(row.amount) <= 0:
                     lines.append((label, ""))
                     continue
             if flt(row.qty) > 1:

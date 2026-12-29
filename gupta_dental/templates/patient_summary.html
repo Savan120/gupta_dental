@@ -53,7 +53,7 @@
                     <tr><td>{{ row.treatment or "Treatment" }}{% if row.tooth_no %}, tooth {{ row.tooth_no }}{% endif %}</td><td>{{ row.qty }}</td><td>{{ "%.2f"|format(row.amount or 0) }}</td></tr>
                 {% endfor %}
                 {% for row in medicines.get(visit.visit_no, []) %}
-                    <tr><td>{{ medicine_names.get(row.item) or row.item }}{% if row.dosage %}, {{ row.dosage }}{% endif %}{% if row.days %}, {{ row.days }} days{% endif %}</td><td>{{ row.qty }}</td><td>{% if row.rate %}{{ "%.2f"|format(row.amount or 0) }}{% endif %}</td></tr>
+                    <tr><td>{{ medicine_names.get(row.item) or row.item }}{% if row.dosage %}, {{ row.dosage }}{% endif %}{% if row.days %}, {{ row.days }} days{% endif %}</td><td>{{ row.qty }}</td><td>{% if (row.amount or 0) > 0 %}{{ "%.2f"|format(row.amount or 0) }}{% endif %}</td></tr>
                 {% endfor %}
                 </tbody>
             </table>

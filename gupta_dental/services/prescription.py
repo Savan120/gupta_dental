@@ -1,4 +1,5 @@
 """Selected-visit print data. Never pass medicine billing or attachment fields to a template."""
+import re
 from base64 import b64encode
 from functools import lru_cache
 from pathlib import Path
@@ -37,6 +38,15 @@ def image(name):
     return "data:image/png;base64," + b64encode(path.read_bytes()).decode("ascii")
 
 
+@lru_cache(maxsize=1)
+def gujarati_fonts():
+    folder = Path(frappe.get_app_path("gupta_dental", "public", "fonts"))
+    return {
+        weight: "data:font/ttf;base64," + b64encode((folder / f"NotoSansGujarati-{style}.ttf").read_bytes()).decode("ascii")
+        for weight, style in ((400, "Regular"), (700, "Bold"))
+    }
+
+
 def doctor_profile(user, approved):
     profile = (frappe.conf.get("dental_verified_doctors") or {}).get(user, {})
     doctor = frappe._dict(name=clean(frappe.db.get_value("User", user, "full_name")) if user else "")
@@ -67,6 +77,7 @@ def prescription(doc, visit, *, receipt=False):
     if not receipt:
         patient.update({k: clean(doc.get(k)) for k in ("blood_group", "allergies", "medical_alert")})
     data = frappe._dict(
+        fonts=gujarati_fonts(),
         logo=image("gupta_dental_logo.png"), watermark=image("dental_watermark.png"),
         header_doctors=frappe.conf.get("dental_header_doctors") or (
             "Dr. Ankur Gupta", "Dr. Mrinal Gupta", "Dr. Daksh J. Patel",
@@ -91,6 +102,9 @@ def prescription(doc, visit, *, receipt=False):
         rx = medicine_data(row, names)
         data.medicines.append(rx)
         data["items"].append((rx.name, ""))
+    data.has_night = any(rx.night for rx in data.medicines)
+    data.has_food = any(rx.food for rx in data.medicines)
+    data.has_status = any(row[3] for row in data.procedures)
     if not visit:
         return data
     if not receipt:
@@ -114,13 +128,19 @@ def needs_continuation(data):
     lines = sum(1 + len(text) // 78 + text.count("\n") for _, text in data.assessment + data.care)
     lines += sum(2 + len(row[0]) // 28 + len(row[1]) // 12 for row in data.procedures)
     lines += sum(3 + len(rx.name) // 15 + len(rx.details) // 60 + bool(rx.details) for rx in data.medicines)
-    return lines > 23
+    return lines > 31
 
 
 def medicine_data(row, names):
     rx = frappe._dict({key: clean(row.get(key)) for key in RX_FIELDS})
     rx.name = clean(names.get(row.item)) or clean(row.item)
     rx.dose = clean(row.dosage)
+    # Only expand the clinic's explicit morning-afternoon-evening notation.
+    slots = ("morning", "afternoon", "evening", "night")
+    if not any(rx[k] for k in slots) and not (rx.frequency or rx.timing or row.sos in (1, "1")):
+        doses = re.split(r"\s*[-–]\s*", rx.dose)
+        if len(doses) == 3 and all(re.fullmatch(r"(?:\d+(?:\.\d+)?|\d+/[1-9]\d*|[¼½¾])", dose) for dose in doses):
+            rx.morning, rx.afternoon, rx.evening = doses
     rx.duration = rx.duration or (f"{row.days} days" if row.days and row.days > 0 else "")
     rx.food_gu = FOOD.get(rx.food.lower(), "")
     rx.details = " · ".join(filter(None, [rx.medicine_type, rx.route, rx.frequency, rx.timing,

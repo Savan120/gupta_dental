@@ -6,11 +6,20 @@
     {% include "gupta_dental/templates/dental_header.html" %}
     {% set p = d.patient %}
     <div class="gd-id">
-      <div class="gd-date">{{ d.date }}</div>
-      <div class="gd-name">{{ p.full_name or p.name }}</div>
-      <div class="gd-meta">Patient ID {{ p.name }}{% if p.age %} &nbsp; · &nbsp; {{ p.age }} yr{% endif %}{% if p.gender %} &nbsp; · &nbsp; {{ p.gender }}{% endif %}{% if p.phone %} &nbsp; · &nbsp; {{ p.phone }}{% endif %}{% if p.blood_group %} &nbsp; · &nbsp; Blood group {{ p.blood_group }}{% endif %}</div>
-      {% if p.address %}<div>{{ p.address }}</div>{% endif %}
-      <div class="gd-meta">Case no. {{ d.reference }}{% if d.doctor.name %} &nbsp; · &nbsp; Treated by {{ d.doctor.name }}{% endif %}</div>
+      <div class="gd-name"><span>{{ d.date }}</span>{{ p.full_name or p.name }}</div>
+      <div class="gd-columns">
+        <div>
+          <div><b>Patient ID</b>{{ p.name }}</div>
+          {% if p.age or p.gender %}<div><b>Age / Sex</b>{{ [p.age, p.gender]|select|join(" / ") }}</div>{% endif %}
+          {% if p.address %}<div><b>Address</b>{{ p.address }}</div>{% endif %}
+        </div>
+        <div>
+          {% if p.phone %}<div><b>Mobile</b>{{ p.phone }}</div>{% endif %}
+          {% if d.doctor.name %}<div><b>Doctor</b>{{ d.doctor.name }}</div>{% endif %}
+          {% if p.blood_group %}<div><b>Blood group</b>{{ p.blood_group }}</div>{% endif %}
+          {% if d.reference != p.name %}<div class="gd-case"><b>Case no.</b>{{ d.reference }}</div>{% endif %}
+        </div>
+      </div>
     </div>
     {% if p.allergies or p.medical_alert %}
       <div class="gd-alert">{% if p.allergies %}<b>ALLERGIES &nbsp; {{ p.allergies }}</b>{% endif %}
@@ -34,19 +43,14 @@
     {% if d.procedures %}
       <div class="gd-title">Treatment &amp; procedures</div>
       <table>
-        <thead><tr>{% for title, width in [('#',5),('Procedure',34),('Tooth no.',19),('Qty',8),('Status',16),('Amount',18)] %}<th style="width:{{ width }}%">{{ title }}</th>{% endfor %}</tr></thead>
-        <tbody>{% for row in d.procedures %}<tr><td>{{ loop.index }}</td>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+        <thead><tr>{% for title, width in [('#',5),('Procedure',34 if d.has_status else 50),('Tooth no.',19),('Qty',8),('Status',16),('Amount',18)] if d.has_status or title != 'Status' %}<th style="width:{{ width }}%">{{ title }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for row in d.procedures %}<tr><td>{{ loop.index }}</td>{% for value in row %}{% if d.has_status or loop.index != 4 %}<td>{{ value }}</td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody>
       </table>
     {% endif %}
     {% if d.medicines %}{% include "gupta_dental/templates/dental_rx.html" %}{% endif %}
-    {% if d.care %}
-      <div class="gd-title">Aftercare &nbsp; / &nbsp; સારવાર પછીની સૂચનાઓ</div>
-      {% for label, text in d.care %}<div class="gd-text"><b>{{ label }}</b> &nbsp; {{ text }}</div>{% endfor %}
-    {% endif %}
-    <div class="gd-closing"{% if desk and d.medicines|length + d.procedures|length > 15 %} style="min-height: 110mm"{% endif %}>
     {% if d.total %}
       <div class="gd-block">
-        <div class="gd-title">Payment summary &nbsp; <span>{{ d.status }}{% if d.methods %} · {{ d.methods }}{% endif %}</span></div>
+        <div class="gd-title">Totals &nbsp; <span>{{ d.status }}{% if d.methods %} · {{ d.methods }}{% endif %}</span></div>
         <table class="gd-money"><tbody><tr>
         {% for label, value in [('Treatment subtotal',d.subtotal),('Discount',d.discount),('Visit total',d.total),('Paid',d.paid),('Outstanding',d.due)] if value %}
           <td>{{ label }}<br><b>{{ value }}</b></td>
@@ -54,11 +58,14 @@
         </tr></tbody></table>
       </div>
     {% endif %}
+    {% if d.care %}
+      <div class="gd-title">Aftercare &nbsp; / &nbsp; સારવાર પછીની સૂચનાઓ</div>
+      {% for label, text in d.care %}<div class="gd-text"><b>{{ label }}</b> &nbsp; {{ text }}</div>{% endfor %}
+    {% endif %}
     {% if d.next_visit %}
       <div class="gd-next"><b>Next visit &nbsp; / &nbsp; આગામી મુલાકાત &nbsp; {{ d.next_visit }}</b>{% for value in d.followup %} &nbsp; · &nbsp; {{ value }}{% endfor %}</div>
     {% endif %}
     {% include "gupta_dental/templates/dental_footer.html" %}
-    </div>
   </div>
 </div>
 {% endautoescape %}

@@ -2,21 +2,21 @@
 <div class="gd-title"><strong>Rx</strong> &nbsp; Prescription</div>
 <table class="gd-rx">
   <thead><tr>
-    <th style="width:19%">Medicine</th><th style="width:16%">Strength / Dose</th>
-    {% for icon, en, gu in [('☼','Morning','સવારે'),('☀','Afternoon','બપોરે'),('◐','Evening','સાંજે'),('☾','Night','રાત્રે')] %}
+    <th style="width:{{ 19 + (0 if d.has_night else 10) + (0 if d.has_food else 13) }}%">Medicine</th><th style="width:16%">Strength / Dose</th>
+    {% for icon, en, gu in [('☼','Morning','સવારે'),('☀','Afternoon','બપોરે'),('◐','Evening','સાંજે'),('☾','Night','રાત્રે')] if en != 'Night' or d.has_night %}
       <th style="width:10%"><span>{{ icon }}</span>{{ en }}<br>{{ gu }}</th>
     {% endfor %}
-    <th style="width:13%">Food</th><th style="width:12%">Duration<br>દિવસો</th>
+    {% if d.has_food %}<th style="width:13%">Food</th>{% endif %}<th style="width:12%">Duration<br>દિવસો</th>
   </tr></thead>
   {% for rx in d.medicines %}
   <tbody>
     <tr>
       <td><b>{{ rx.name }}</b>{% if rx.generic_name %}<br>{{ rx.generic_name }}{% endif %}</td>
       <td>{% if rx.strength %}{{ rx.strength }}<br>{% endif %}{{ rx.dose }}{% if rx.dose_unit %} {{ rx.dose_unit }}{% endif %}</td>
-      {% for dose in [rx.morning, rx.afternoon, rx.evening, rx.night] %}<td>{{ dose }}</td>{% endfor %}
-      <td>{{ rx.food }}{% if rx.food_gu %}<br>{{ rx.food_gu }}{% endif %}</td><td>{{ rx.duration }}</td>
+      {% for dose in [rx.morning, rx.afternoon, rx.evening] + ([rx.night] if d.has_night else []) %}<td>{{ dose }}</td>{% endfor %}
+      {% if d.has_food %}<td>{{ rx.food }}{% if rx.food_gu %}<br>{{ rx.food_gu }}{% endif %}</td>{% endif %}<td>{{ rx.duration }}</td>
     </tr>
-    {% if rx.details %}<tr><td colspan="8" class="gd-details">{{ rx.details }}</td></tr>{% endif %}
+    {% if rx.details %}<tr><td colspan="{{ 6 + d.has_night + d.has_food }}" class="gd-details">{{ rx.details }}</td></tr>{% endif %}
   </tbody>
   {% endfor %}
 </table>

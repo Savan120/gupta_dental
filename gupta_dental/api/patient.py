@@ -82,7 +82,11 @@ def render_patient_pdf(html, embedded_image=None):
     from weasyprint import HTML, URLFetcher
     from weasyprint.urls import URLFetchingError
 
+    from gupta_dental.services.prescription import gujarati_fonts
+
     allowed = embedded_image if isinstance(embedded_image, tuple) else (embedded_image,)
+
+    allowed += tuple(gujarati_fonts().values())
 
     def fetch_resource(url):
         if url and url in allowed:
@@ -93,7 +97,7 @@ def render_patient_pdf(html, embedded_image=None):
 
     fonts = FontConfiguration()
     front = HTML(string=html, url_fetcher=fetch_resource).render(font_config=fonts)
-    reverse_html = frappe.render_template("gupta_dental/templates/dental_reverse.html", {})
+    reverse_html = frappe.render_template("gupta_dental/templates/dental_reverse.html", {"d": {"fonts": gujarati_fonts()}})
     reverse = HTML(string=reverse_html, url_fetcher=fetch_resource).render(font_config=fonts)
     return front.copy([front.pages[0], *reverse.pages, *front.pages[1:]]).write_pdf()
 

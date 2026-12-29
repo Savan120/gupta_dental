@@ -94,6 +94,23 @@ class TestPrescription(IntegrationTestCase):
         doc.save()
         self.assertFalse(doc.dental_print_data().care)
 
+    def test_print_schedule(self):
+        from gupta_dental.services.prescription import medicine_data
+
+        def slots(dose, **fields):
+            row = frappe._dict(item="Sample", dosage=dose, **fields)
+            rx = medicine_data(row, {})
+            return rx.morning, rx.afternoon, rx.evening, rx.night
+
+        self.assertEqual(slots("1-0-1"), ("1", "0", "1", ""))
+        self.assertEqual(slots("1-0-0"), ("1", "0", "0", ""))
+        self.assertEqual(slots("½ - 0 - 2.5"), ("½", "0", "2.5", ""))
+        self.assertEqual(slots("1-0-1", night="2"), ("", "", "", "2"))
+        for dose in ("Weekly", "1-0-1-0", "1-0-1 after food", "2.5 mL"):
+            self.assertEqual(slots(dose), ("", "", "", ""))
+        for fields in ({"sos": 1}, {"frequency": "Weekly"}, {"timing": "Monday"}):
+            self.assertEqual(slots("1-0-1", **fields), ("", "", "", ""))
+
     def test_fixed_reverse(self):
         visit.save(self.name, [], [])
         doc = frappe.get_doc("Dental Patient", self.name)
@@ -103,6 +120,9 @@ class TestPrescription(IntegrationTestCase):
         for pdf in (mobile, sent, desk):
             pages = check_output(["pdftotext", "-", "-"], input=pdf).decode().rstrip().split("\f")
             self.assertEqual(len(pages), 2)
+            fonts = check_output(["pdffonts", "-f", "2", "-l", "2", "-"], input=pdf).decode()
+            self.assertTrue(any("Gujarati" in line and line.split()[-5] == "yes"
+                                for line in fonts.splitlines()), fonts)
             for doctor in ("Dr. Ankur Gupta", "Dr. Mrinal Gupta", "Dr. Daksh J. Patel"):
                 self.assertIn(doctor, pages[0])
             self.assertIn("Work Done", pages[1])
@@ -117,9 +137,9 @@ class TestPrescription(IntegrationTestCase):
             doc.append("visit_medicines", dict(visit_no="A", item=f"Sample {index}", night="½", days=2))
         from gupta_dental.services.prescription import render_pdf
 
-        for pdf in (render_pdf(doc.dental_print_data()), frappe.get_print(
+        for renderer, pdf in zip(("mobile", "desk"), (render_pdf(doc.dental_print_data()), frappe.get_print(
             "Dental Patient", doc.name, doc=doc, print_format="Gupta Dental Receipt", as_pdf=True
-        )):
+        ))):
             text = extract(pdf)
             self.assertIn("Procedure 41", text)
             self.assertIn("Sample 41", text)
@@ -128,9 +148,9 @@ class TestPrescription(IntegrationTestCase):
             reverse = check_output(["pdftotext", "-f", "2", "-l", "2", "-", "-"], input=pdf).decode()
             self.assertIn("Work Done", reverse)
             self.assertNotIn(self.name, reverse)
-            self.check_background(pdf)
+            self.check_background(pdf, renderer)
 
-    def check_background(self, pdf):
+    def check_background(self, pdf, renderer):
         with TemporaryDirectory() as directory:
             check_output(["pdftoppm", "-scale-to", "500", "-png", "-", directory + "/page"], input=pdf)
             pages = list(Path(directory).glob("page-*.png"))
@@ -139,12 +159,20 @@ class TestPrescription(IntegrationTestCase):
                 if int(page.stem.split("-")[-1]) == 2:
                     continue  # The clinic's fixed writing sheet has no watermark.
                 with Image.open(page) as image:
-                    # The pale instruments occupy several vertical bands behind the body.
                     gray = image.convert("L")
-                    bands = 0
-                    for x in range(10, gray.width - 10):
-                        pixels = gray.crop((x, 0, x + 1, gray.height)).histogram()
-                        if sum(pixels[235:251]) > gray.height * .20:
-                            bands += 1
-                    self.assertGreater(bands, 20)
+                    middle = gray.height // 2
+                    self.assertLess(self.instrument_columns(gray, 0, middle), 20)
+                    # Qt stops painting at the last line on short continuation pages.
+                    if renderer == "desk" and int(page.stem.split("-")[-1]) == len(pages):
+                        if gray.crop((0, middle, gray.width, gray.height)).getextrema() == (255, 255):
+                            continue
+                    self.assertGreater(self.instrument_columns(gray, middle, gray.height), 20)
 
+    @staticmethod
+    def instrument_columns(gray, start, end):
+        bands = 0
+        for x in range(10, gray.width - 10):
+            pixels = gray.crop((x, start, x + 1, end)).histogram()
+            if sum(pixels[235:251]) > gray.height * .20:
+                bands += 1
+        return bands

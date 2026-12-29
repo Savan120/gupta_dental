@@ -3,7 +3,7 @@
 ## Deploy on Frappe v16
 
 1. Back up the target site and its files. Record the current app revision. Run the test suite on a separate test site.
-2. Deploy all files listed below together. Keep the original public/gupta_dental_logo.png. Check that patched wkhtmltopdf, the existing WeasyPrint installation, DejaVu Sans and Noto Sans Gujarati are available to the workers.
+2. Deploy all files listed below together. Keep the original public/gupta_dental_logo.png. Check that patched wkhtmltopdf, the existing WeasyPrint installation, and DejaVu Sans are available to the workers. The app embeds Noto Sans Gujarati from public/fonts. Deploy both TTF files with their license. Regenerate old PDFs to get the embedded fonts.
 3. Run the following from the bench directory. Replace SITE and TEST_SITE with the correct site names.
 
 ```sh
@@ -63,7 +63,7 @@ POST /api/method/gupta_dental.api.patient.download_pdf
 
 Omit visit_no to print the latest visit. A previous name-only download included patient history. Use the desired visit ID for historical documents.
 
-The existing patient.save data object also accepts blood_group and allergies. The existing visit.save method accepts these optional fields. Send the complete treatment and medicine lists when updating an existing visit. Use the exact recorded dose and timing. Free-text dosage stays unchanged.
+The existing patient.save data object also accepts blood_group and allergies. The existing visit.save method accepts these optional fields. Send the complete treatment and medicine lists when updating an existing visit. Use the exact recorded dose and timing. Three-part numeric doses such as 1-0-1 fill morning, afternoon and evening on the printout. Explicit timing, frequency and SOS take priority. The saved dosage stays unchanged.
 
 ```http
 POST /api/method/gupta_dental.api.visit.save
@@ -104,6 +104,9 @@ POST /api/method/gupta_dental.api.visit.approve_prescription
 - gupta_dental/gupta_dental/print_format/gupta_dental_receipt/__init__.py
 - gupta_dental/gupta_dental/print_format/gupta_dental_receipt/gupta_dental_receipt.json
 - gupta_dental/public/dental_watermark.png
+- gupta_dental/public/fonts/NotoSansGujarati-Regular.ttf
+- gupta_dental/public/fonts/NotoSansGujarati-Bold.ttf
+- gupta_dental/public/fonts/NotoSansGujarati-LICENSE.txt
 - gupta_dental/services/approval.py
 - gupta_dental/services/prescription.py
 - gupta_dental/templates/dental_back.html
@@ -124,6 +127,6 @@ POST /api/method/gupta_dental.api.visit.approve_prescription
 
 The local clinic site was migrated. Checks covered the authenticated Python download method, concurrent calls with separate test patients, the Desk PDF renderer, long tables, selected visits, optional fields, Gujarati text, approval changes, Guest denial and saved visit payment states. The sample uses fictional data.
 
-The mobile renderer repeats a full-page image. Desk repeats the pattern behind the printable content and can leave white space below the closing section on a short final page. The full clinic header appears once. Clinical table headings repeat. The fixed reverse has no patient identifiers or watermark.
+The instruments start halfway down the clinical page. Desk repeats the pattern behind the printable content and can leave white space below the closing section on a short final page. The full clinic header appears once. Clinical table headings repeat. The fixed reverse has no patient identifiers or watermark.
 
 Device print and share, live message delivery, physical paper output, real doctor signatures and production deployment were not tested.

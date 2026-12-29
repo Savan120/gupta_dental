@@ -1,3 +1,4 @@
+from datetime import date
 from base64 import b64encode
 from collections import defaultdict
 
@@ -5,7 +6,8 @@ import frappe
 from frappe.model.delete_doc import check_if_doc_is_dynamically_linked, check_if_doc_is_linked
 from frappe.utils import today
 
-from .utils import IDENTITY, PATIENT, check, patient_doc, payload, pick
+from gupta_dental.services import consent
+from .utils import IDENTITY, PATIENT, check, medicine_names, patient_doc, payload, pick
 
 
 @frappe.whitelist(methods=["GET", "POST"])
@@ -26,7 +28,7 @@ def get_list(search: str = "", view: str = "all", start: int = 0, limit: int = 2
         fields=["name", *IDENTITY, "consulting_doctor", "full_name", "owner", "created_by_name",
                 "total_billed", "total_paid", "total_due",
                 "advance_balance", "visit_count", "last_visit_date", "next_visit_date"],
-        order_by=order_by, start=max(0, start), page_length=max(1, min(limit, 100)),
+        order_by=order_by, offset=max(0, start), limit=max(1, min(limit, 100)),
     )
 
 
@@ -79,6 +81,7 @@ def download_pdf(name: str):
     html = frappe.render_template("gupta_dental/templates/patient_summary.html", {
         "patient": patient, "clinic": clinic, "doctor_names": doctor_names,
         "treatments": treatments, "medicines": medicines,
+        "medicine_names": medicine_names(doc.visit_medicines),
     })
     pdf = render_patient_pdf(html)
     return {
@@ -107,3 +110,87 @@ def save(data: dict, name: str | None = None):
     doc.update(pick(data, (*IDENTITY, "consulting_doctor")))
     doc.save()
     return payload(doc)
+
+
+@frappe.whitelist(methods=["POST"])
+def attach_consent(patient: str, filename: str, file_base64: str):
+    frappe.form_dict.pop("file_base64", None)
+    doc = patient_doc(patient, "write")
+    consent.store(doc, filename, file_base64)
+    return get(patient)
+
+
+@frappe.whitelist(methods=["POST"])
+def get_consent(patient: str):
+    attachment = consent.current(patient_doc(patient))
+    attachment.check_permission("read")
+    content = attachment.get_content()
+    if isinstance(content, str):
+        content = content.encode()
+    return {
+        "filename": attachment.file_name, "mime_type": consent.file_type(content)[1],
+        "file_base64": b64encode(content).decode("ascii"),
+    }
+
+
+@frappe.whitelist(methods=["POST"])
+def remove_consent(patient: str):
+    doc = patient_doc(patient, "write")
+    doc.consent_form = doc.consent_uploaded_on = doc.consent_uploaded_by = None
+    doc.save()
+    return get(patient)
+
+
+@frappe.whitelist(methods=["POST"])
+def calendar(from_date: str, to_date: str):
+    check()
+    try:
+        start, end = date.fromisoformat(from_date), date.fromisoformat(to_date)
+    except ValueError:
+        frappe.throw("Use YYYY-MM-DD dates.")
+    if not 0 <= (end - start).days < 62:
+        frappe.throw("Select a date range of 1 to 62 days.")
+    rows = frappe.get_list(
+        PATIENT, filters={"next_visit_date": ["between", [start, end]]},
+        fields=["name", "full_name", "phone", "whatsapp_number", "gender", "age", "medical_alert",
+                "total_due", "visit_count", "last_visit_date", "next_visit_date"],
+        order_by="next_visit_date asc, name asc", limit=0,
+    )
+    if rows:
+        add_visit_details(rows)
+    return {"rows": rows}
+
+
+def add_visit_details(rows):
+    from frappe.query_builder.functions import Coalesce, NullIf
+
+    patient = frappe.qb.DocType(PATIENT)
+    visit = frappe.qb.DocType("Dental Patient Visit")
+    line = frappe.qb.DocType("Dental Visit Treatment")
+    doctor = frappe.qb.DocType("User")
+    by_name = {row.name: row for row in rows}
+    latest = {}
+    labels = defaultdict(list)
+    for row in rows:
+        row.update(consulting_doctor_name="", last_notes="", last_treatments="")
+    details = (
+        frappe.qb.from_(patient)
+        .join(visit).on((visit.parent == patient.name) & (visit.visit_date == patient.last_visit_date))
+        .left_join(line).on((line.parent == patient.name) & (line.visit_no == visit.visit_no))
+        .left_join(doctor).on(doctor.name == Coalesce(NullIf(visit.consulting_doctor, ""), patient.consulting_doctor))
+        .select(visit.parent, visit.name, visit.notes, doctor.full_name, line.treatment, line.tooth_no)
+        .where(patient.name.isin(list(by_name)))
+        .orderby(visit.idx, order=frappe.qb.desc).orderby(line.idx)
+    ).run(as_dict=True)
+    for detail in details:
+        # Match the controller's highest-idx tie break for same-day visits.
+        if latest.setdefault(detail.parent, detail.name) != detail.name:
+            continue
+        row = by_name[detail.parent]
+        row.consulting_doctor_name = detail.full_name or ""
+        row.last_notes = detail.notes or ""
+        if detail.treatment:
+            teeth = f" (teeth {detail.tooth_no})" if detail.tooth_no else ""
+            labels[row.name].append(detail.treatment + teeth)
+    for row in rows:
+        row.last_treatments = ", ".join(labels[row.name])

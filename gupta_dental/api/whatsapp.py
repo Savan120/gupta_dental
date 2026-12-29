@@ -11,7 +11,7 @@ from gupta_dental.services.phone import find_mobile_user, phone_digits
 
 from .auth import authenticate_staff, issue_token, validate_staff
 from .patient import render_patient_pdf
-from .utils import check, patient_doc
+from .utils import check, medicine_names, patient_doc
 from .visit import find_visit
 
 CLINIC_TEMPLATES = ("receipt", "payment-reminder", "appointment-reminder")
@@ -148,12 +148,22 @@ def receipt_details(doc, visit):
         return "₹" + fmt_money(amount, precision=precision, format="#,##,###.##")
 
     lines = []
+    names = medicine_names(doc.visit_medicines)
     for rows, field in ((doc.visit_treatments, "treatment"), (doc.visit_medicines, "item")):
         for row in rows:
             if row.visit_no != visit.visit_no or not (label := row.get(field)):
                 continue
             if field == "treatment" and row.tooth_no:
                 label += f" (tooth {row.tooth_no})"
+            if field == "item":
+                label = names.get(label) or label
+                if row.dosage:
+                    label += f", {row.dosage}"
+                if row.days:
+                    label += f", {row.days} days"
+                if not flt(row.rate):
+                    lines.append((label, ""))
+                    continue
             if flt(row.qty) > 1:
                 label += f" × {flt(row.qty):g}"
             lines.append((label, money(row.amount)))
@@ -180,7 +190,7 @@ def render_receipt_pdf(details):
 
 def receipt_caption(receipt):
     lines = [receipt["clinic_name"], f"Receipt for {receipt['patient_label']}", f"Date: {receipt['date']}"]
-    charges = [f"{name}: {amount}" for name, amount in receipt["items"]]
+    charges = [f"{name}: {amount}" if amount else name for name, amount in receipt["items"]]
     totals = [f"{label}: {receipt[key]}" for label, key in (
         ("Discount", "discount"), ("Total", "total"), ("Paid", "paid"),
         ("Due", "due"), ("Next visit", "next_visit"),

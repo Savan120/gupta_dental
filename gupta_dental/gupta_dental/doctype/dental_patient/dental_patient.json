@@ -25,7 +25,10 @@
     "visits",
     "visit_treatments",
     "visit_medicines",
-    "payments"
+    "payments",
+    "consent_form",
+    "consent_uploaded_on",
+    "consent_uploaded_by"
   ],
   "fields": [
     {
@@ -154,6 +157,27 @@
       "label": "Payments",
       "fieldtype": "Table",
       "options": "Dental Patient Payment"
+    },
+    {
+      "fieldname": "consent_form",
+      "label": "Consent Form",
+      "fieldtype": "Attach",
+      "no_copy": 1
+    },
+    {
+      "fieldname": "consent_uploaded_on",
+      "label": "Consent Uploaded On",
+      "fieldtype": "Datetime",
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "fieldname": "consent_uploaded_by",
+      "label": "Consent Uploaded By",
+      "fieldtype": "Link",
+      "options": "User",
+      "read_only": 1,
+      "no_copy": 1
     }
   ],
   "permissions": [

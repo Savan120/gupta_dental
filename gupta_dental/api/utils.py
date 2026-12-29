@@ -1,4 +1,5 @@
 import frappe
+from gupta_dental.services import consent
 from gupta_dental.install import CLINIC_ROLES, ROLE
 
 PATIENT = "Dental Patient"
@@ -20,6 +21,7 @@ def patient_doc(name, permission="read"):
 
 def payload(doc):
     result = doc.as_dict()
+    result["consent_form"] = consent.metadata(doc)
     if not result.get("created_by_name"):
         result["created_by_name"] = frappe.db.get_value("User", doc.owner, "full_name") or doc.owner
     return result
@@ -27,3 +29,11 @@ def payload(doc):
 
 def pick(data, fields):
     return {field: data[field] for field in fields if field in data}
+
+
+def medicine_names(rows):
+    codes = {row.item for row in rows if row.item}
+    if not codes:
+        return {}
+    return dict(frappe.get_all("Item", filters={"name": ["in", list(codes)]},
+                               fields=["name", "item_name"], as_list=True))

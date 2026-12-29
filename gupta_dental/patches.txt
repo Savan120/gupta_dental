@@ -5,4 +5,5 @@
 [post_model_sync]
 gupta_dental.patches.mobile_otp
 gupta_dental.patches.latest_patient_followup
+gupta_dental.patches.standard_medicines
 # Patches added in this section will be executed after doctypes are migrated

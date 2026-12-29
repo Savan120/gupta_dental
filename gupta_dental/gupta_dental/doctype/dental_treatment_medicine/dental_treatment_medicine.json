@@ -1,0 +1,14 @@
+{
+  "doctype": "DocType",
+  "name": "Dental Treatment Medicine",
+  "module": "Gupta Dental",
+  "engine": "InnoDB",
+  "istable": 1,
+  "permissions": [],
+  "field_order": ["item", "dosage", "days"],
+  "fields": [
+    {"fieldname": "item", "label": "Item", "fieldtype": "Link", "options": "Item", "reqd": 1, "in_list_view": 1},
+    {"fieldname": "dosage", "label": "Dosage", "fieldtype": "Data", "in_list_view": 1},
+    {"fieldname": "days", "label": "Days", "fieldtype": "Int", "in_list_view": 1}
+  ]
+}

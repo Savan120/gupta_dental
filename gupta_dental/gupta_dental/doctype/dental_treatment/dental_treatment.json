@@ -7,7 +7,8 @@
     "treatment_name",
     "category",
     "default_rate",
-    "disabled"
+    "disabled",
+    "medicines"
   ],
   "fields": [
     {
@@ -30,6 +31,12 @@
       "fieldname": "disabled",
       "label": "Disabled",
       "fieldtype": "Check"
+    },
+    {
+      "fieldname": "medicines",
+      "label": "Medicines",
+      "fieldtype": "Table",
+      "options": "Dental Treatment Medicine"
     }
   ],
   "permissions": [

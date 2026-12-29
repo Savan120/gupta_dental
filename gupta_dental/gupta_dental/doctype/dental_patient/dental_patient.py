@@ -44,11 +44,11 @@ class DentalPatient(Document):
         self.next_visit_date = latest.next_visit_date if latest else None
 
     def has_patient_history(self):
-        return bool(self.visits or self.payments or self.visit_treatments or self.visit_medicines)
+        return bool(self.consent_form or self.visits or self.payments or self.visit_treatments or self.visit_medicines)
 
     def check_patient_history(self):
         if self.has_patient_history():
-            frappe.throw("This patient has visits, payments, treatments, or medicines and cannot be deleted.")
+            frappe.throw("This patient has a consent form, visits, payments, treatments, or medicines and cannot be deleted.")
 
     def on_trash(self):
         self.check_patient_history()

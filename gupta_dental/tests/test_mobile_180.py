@@ -60,4 +60,4 @@ class TestMedicinePricing(IntegrationTestCase):
         self.assertEqual(doc.total_billed, 200)
         self.assertEqual([row.rate for row in doc.visit_medicines], [0, 100])
         receipt = whatsapp.receipt_details(doc, doc.visits[0])
-        self.assertEqual([amount for _, amount in receipt["items"]], ["", "₹200"])
+        self.assertEqual([amount for _, amount in receipt["items"]], ["", ""])

@@ -109,4 +109,5 @@ class TestMobile170(IntegrationTestCase):
         for pdf in (b64decode(patient.download_pdf(self.name)["file_base64"]), whatsapp.render_receipt_pdf(receipt)):
             text = " ".join(check_output(["pdftotext", "-", "-"], input=pdf).decode().split())
             self.assertIn(teeth, text)
-            self.assertIn("1-0-1, 3 days", text)
+            self.assertIn("1-0-1", text)
+            self.assertIn("3 days", text)

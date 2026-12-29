@@ -1,0 +1,12 @@
+{
+ "doctype": "Print Format",
+ "doc_type": "Dental Patient",
+ "name": "Gupta Dental Receipt",
+ "module": "Gupta Dental",
+ "standard": "Yes",
+ "pdf_generator": "wkhtmltopdf",
+ "custom_format": 1,
+ "print_format_type": "Jinja",
+ "modified": "2026-12-29 14:59:10.000000",
+ "html": "{% include 'gupta_dental/templates/dental_case.html' %}"
+}

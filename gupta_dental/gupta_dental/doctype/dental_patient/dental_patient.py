@@ -9,6 +9,19 @@ def visit_order(row):
 
 
 class DentalPatient(Document):
+    def dental_print_data(self, visit_no=None):
+        from gupta_dental.api.visit import find_visit
+        from gupta_dental.services.prescription import prescription
+
+        self.check_permission("read")
+        visit = find_visit(self, visit_no) if visit_no else max(self.visits, key=visit_order, default=None)
+        return prescription(self, visit)
+
+    def validate_approvals(self):
+        from gupta_dental.services.approval import update_approvals
+
+        update_approvals(self, self.get_doc_before_save())
+
     def before_validate(self):
         previous = self.get_doc_before_save()
         if previous and previous.created_by_name:
@@ -20,6 +33,7 @@ class DentalPatient(Document):
     def validate(self):
         self.validate_consulting_doctors()
         self.full_name = " ".join(filter(None, (self.first_name, self.last_name)))
+        self.validate_approvals()
         visits = {row.visit_no: row for row in self.visits}
         if len(visits) != len(self.visits):
             frappe.throw("Visit numbers must be unique.")

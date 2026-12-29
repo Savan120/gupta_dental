@@ -7,7 +7,7 @@ from frappe.model.delete_doc import check_if_doc_is_dynamically_linked, check_if
 from frappe.utils import today
 
 from gupta_dental.services import consent
-from .utils import IDENTITY, PATIENT, check, medicine_names, patient_doc, payload, pick
+from .utils import IDENTITY, PATIENT, check, patient_doc, payload, pick
 
 
 @frappe.whitelist(methods=["GET", "POST"])
@@ -66,24 +66,11 @@ def is_linked(doc):
 
 
 @frappe.whitelist(methods=["POST"])
-def download_pdf(name: str):
+def download_pdf(name: str, visit_no: str | None = None):
+    from gupta_dental.services.prescription import render_pdf
+
     doc = patient_doc(name)
-    patient = payload(doc)
-    clinic = frappe.db.get_singles_dict("Dental Clinic Settings")
-    doctors = {doc.consulting_doctor, *(row.consulting_doctor for row in doc.visits)} - {None, ""}
-    doctor_names = dict(frappe.get_all("User", filters={"name": ["in", sorted(doctors)]},
-                                      fields=["name", "full_name"], as_list=True)) if doctors else {}
-    treatments, medicines = defaultdict(list), defaultdict(list)
-    for row in doc.visit_treatments:
-        treatments[row.visit_no].append(row)
-    for row in doc.visit_medicines:
-        medicines[row.visit_no].append(row)
-    html = frappe.render_template("gupta_dental/templates/patient_summary.html", {
-        "patient": patient, "clinic": clinic, "doctor_names": doctor_names,
-        "treatments": treatments, "medicines": medicines,
-        "medicine_names": medicine_names(doc.visit_medicines),
-    })
-    pdf = render_patient_pdf(html)
+    pdf = render_pdf(doc.dental_print_data(visit_no))
     return {
         "filename": f"Patient-{doc.name}.pdf",
         "mime_type": "application/pdf",
@@ -95,12 +82,20 @@ def render_patient_pdf(html, embedded_image=None):
     from weasyprint import HTML, URLFetcher
     from weasyprint.urls import URLFetchingError
 
+    allowed = embedded_image if isinstance(embedded_image, tuple) else (embedded_image,)
+
     def fetch_resource(url):
-        if embedded_image and url == embedded_image:
+        if url and url in allowed:
             return URLFetcher().fetch(url)
         raise URLFetchingError("External resources are disabled for patient summaries.")
 
-    return HTML(string=html, url_fetcher=fetch_resource).write_pdf()
+    from weasyprint.text.fonts import FontConfiguration
+
+    fonts = FontConfiguration()
+    front = HTML(string=html, url_fetcher=fetch_resource).render(font_config=fonts)
+    reverse_html = frappe.render_template("gupta_dental/templates/dental_reverse.html", {})
+    reverse = HTML(string=reverse_html, url_fetcher=fetch_resource).render(font_config=fonts)
+    return front.copy([front.pages[0], *reverse.pages, *front.pages[1:]]).write_pdf()
 
 
 @frappe.whitelist(methods=["POST"])

@@ -1,0 +1,16 @@
+{% autoescape true %}
+<div class="gd-block">
+  <div class="gd-auth">
+    <div>Clinic stamp</div>
+    <div>{% if d.doctor.signature %}<img src="{{ d.doctor.signature }}" alt=""><br>{% endif %}{{ d.doctor.name or "Doctor" }} · Signature
+      {% if d.doctor.qualification %}<br>{{ d.doctor.qualification }}{% endif %}
+      {% if d.doctor.registration %}<br>Reg. {{ d.doctor.registration }}{% endif %}
+    </div>
+  </div>
+  <div class="gd-foot">
+    <b>ફરી બતાવવા આવો ત્યારે આ કેસ પેપર સાથે લાવવું.</b>
+    <div>{{ d.address }} &nbsp; · &nbsp; {{ d.phone }}</div>
+    <div>10:00 AM to 6:00 PM &nbsp; · &nbsp; Ref. {{ d.patient.name }} / {{ d.reference }}</div>
+  </div>
+</div>
+{% endautoescape %}

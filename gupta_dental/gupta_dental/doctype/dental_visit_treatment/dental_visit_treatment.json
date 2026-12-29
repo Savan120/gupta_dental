@@ -9,7 +9,9 @@
     "qty",
     "rate",
     "tooth_no",
-    "amount"
+    "amount",
+    "treatment_status",
+    "aftercare"
   ],
   "fields": [
     {
@@ -44,6 +46,16 @@
       "label": "Amount",
       "fieldtype": "Currency",
       "read_only": 1
+    },
+    {
+      "fieldname": "treatment_status",
+      "label": "Treatment Status",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "aftercare",
+      "label": "Aftercare",
+      "fieldtype": "Small Text"
     }
   ],
   "istable": 1,

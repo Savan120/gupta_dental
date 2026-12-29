@@ -8,7 +8,9 @@
     "phone",
     "address",
     "contact_email",
-    "upi_id"
+    "upi_id",
+    "print_phone",
+    "print_address"
   ],
   "fields": [
     {
@@ -37,6 +39,16 @@
       "fieldname": "upi_id",
       "label": "Upi Id",
       "fieldtype": "Data"
+    },
+    {
+      "fieldname": "print_phone",
+      "label": "Print Phone",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "print_address",
+      "label": "Print Address",
+      "fieldtype": "Small Text"
     }
   ],
   "permissions": [

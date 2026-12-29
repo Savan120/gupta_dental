@@ -28,7 +28,9 @@
     "payments",
     "consent_form",
     "consent_uploaded_on",
-    "consent_uploaded_by"
+    "consent_uploaded_by",
+    "blood_group",
+    "allergies"
   ],
   "fields": [
     {
@@ -178,6 +180,16 @@
       "options": "User",
       "read_only": 1,
       "no_copy": 1
+    },
+    {
+      "fieldname": "blood_group",
+      "label": "Blood Group",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "allergies",
+      "label": "Allergies",
+      "fieldtype": "Small Text"
     }
   ],
   "permissions": [

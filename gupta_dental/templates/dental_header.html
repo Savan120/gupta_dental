@@ -1,0 +1,14 @@
+{% autoescape true %}
+<div class="gd-mast">
+  <div class="gd-logo"><img src="{{ d.logo }}" alt=""></div>
+  <div class="gd-brand">
+    <div>{{ d.clinic_name }}</div>
+    <small>{{ d.address }}</small>
+    <strong>{{ d.phone }}</strong>
+  </div>
+  <div class="gd-doctor">
+    {% for name in d.header_doctors %}<b>{{ name }}</b>{% endfor %}
+  </div>
+</div>
+<div class="gd-ribbon">{{ 'Payment receipt' if d.receipt else 'Prescription & treatment summary' }}</div>
+{% endautoescape %}

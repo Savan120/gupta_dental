@@ -1,0 +1,9 @@
+{% set d = doc.dental_print_data(frappe.form_dict.get("visit_no")) %}
+{% set desk = true %}
+<style>
+.print-format { margin-top: 10mm; margin-bottom: 13mm; margin-left: 9mm; margin-right: 9mm; page-size: A4; orientation: Portrait; }
+body { padding: 0 !important; }
+body .print-format { margin: 0 !important; }
+</style>
+{% include "gupta_dental/templates/receipt_layout.html" %}
+{% if not d.split_front %}{% include "gupta_dental/templates/dental_back.html" %}{% endif %}

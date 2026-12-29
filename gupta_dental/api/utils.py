@@ -3,7 +3,7 @@ from gupta_dental.services import consent
 from gupta_dental.install import CLINIC_ROLES, ROLE
 
 PATIENT = "Dental Patient"
-IDENTITY = ("first_name", "last_name", "phone", "whatsapp_number", "gender", "age", "address", "medical_alert")
+IDENTITY = ("first_name", "last_name", "phone", "whatsapp_number", "gender", "age", "address", "medical_alert", "blood_group", "allergies")
 
 
 def check():

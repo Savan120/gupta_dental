@@ -15,7 +15,17 @@
     "net_amount",
     "paid_amount",
     "balance",
-    "payment_status"
+    "payment_status",
+    "medical_history",
+    "surgical_history",
+    "dental_history",
+    "examination",
+    "advice",
+    "treatment_plan",
+    "appointment_time",
+    "followup_purpose",
+    "followup_instructions",
+    "approved_by"
   ],
   "fields": [
     {
@@ -84,6 +94,58 @@
       "label": "Payment Status",
       "fieldtype": "Data",
       "read_only": 1
+    },
+    {
+      "fieldname": "medical_history",
+      "label": "Medical History",
+      "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "surgical_history",
+      "label": "Surgical History",
+      "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "dental_history",
+      "label": "Dental History",
+      "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "examination",
+      "label": "Examination",
+      "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "advice",
+      "label": "Advice",
+      "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "treatment_plan",
+      "label": "Treatment Plan",
+      "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "appointment_time",
+      "label": "Appointment Time",
+      "fieldtype": "Time"
+    },
+    {
+      "fieldname": "followup_purpose",
+      "label": "Followup Purpose",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "followup_instructions",
+      "label": "Followup Instructions",
+      "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "approved_by",
+      "label": "Approved By",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "no_copy": 1
     }
   ],
   "istable": 1,

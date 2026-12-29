@@ -1,0 +1,89 @@
+@page {
+    size: A4 portrait;
+    margin: 10mm 9mm 13mm;
+    @bottom-right { content: counter(page); font: 8pt "DejaVu Sans"; color: #006D77; }
+    @bottom-left { content: string(clinic); font: 8pt "DejaVu Sans"; color: #073B4C; }
+}
+body { margin: 0 !important; } .print-format { padding: 0 !important; }
+@media print { .action-banner { display: none !important; } }
+.gd {
+    font: 10pt/1.42 "DejaVu Sans", "Noto Sans Gujarati", sans-serif;
+    color: #17343d; overflow-wrap: anywhere; word-wrap: break-word;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.gd-watermark { position: fixed; top: -10mm; left: -9mm; width: 210mm; height: 297mm; max-width: none !important; z-index: 0; }
+.gd-content { position: relative; z-index: 1; }
+.gd-mast, .gd-auth { display: table; width: 100%; table-layout: fixed; }
+.gd-mast > div, .gd-auth > div { display: table-cell; vertical-align: middle; }
+.gd-logo { width: 27mm; }
+.gd-logo img { width: 24mm; }
+.gd-brand { color: #073B4C; font-size: 13pt; font-weight: bold; line-height: 1.25; }
+.gd-brand > div { string-set: clinic content(); }
+.gd-brand small, .gd-brand strong { display: block; font-size: 9pt; margin-top: 1mm; }
+.gd-brand small { font-weight: normal; }
+.gd-brand strong, .gd-doctor b, .gd-text b { color: #006D77; }
+.gd-doctor { text-align: right; width: 23%; font-size: 9.5pt; line-height: 1.6; }
+.gd-doctor b { display: block; }
+.gd-ribbon { margin: 2mm 0 3mm; border-top: 2px solid #006D77; background: #E8F6F8; border-radius: 0 0 8mm 0;
+    padding: 1.5mm 3mm; font-size: 9pt; font-weight: bold; text-transform: uppercase; letter-spacing: 1.4px; color: #073B4C; }
+.gd-ribbon:after { content: ""; float: right; width: 16%; border-top: 3mm solid #006D77; border-left: 4mm solid transparent; }
+.gd-id, .gd-block, .gd tr, .gd-rx tbody, .gd-next, .gd-alert { page-break-inside: avoid; }
+.gd-date { float: right; color: #006D77; font-weight: bold; }
+.gd-name { font-size: 13pt; font-weight: bold; color: #073B4C; }
+.gd-meta, .gd-id, .gd-text { font-size: 9.5pt; line-height: 1.55; }
+.gd-alert, .gd-next { margin-top: 3mm; border-left: 1mm solid #006D77; padding: 2mm 3mm; background: #E8F6F8; }
+.gd-alert { border-color: #893726; color: #762c1d; background: #fff4ec; }
+.gd-title { color: #006D77; font-size: 11pt; font-weight: bold; margin: 4mm 0 1.5mm; page-break-after: avoid; }
+.gd-title strong { font: bold 16pt Georgia, serif; }
+.gd-title span { font-size: 9pt; color: #073B4C; }
+.gd-text, .gd-details { white-space: pre-wrap; }
+.gd table { table-layout: fixed; border-collapse: collapse; width: 100%; }
+.gd thead { display: table-header-group; }
+.gd table th, .gd table td { box-sizing: border-box; padding: 1.7mm 1.3mm !important; border: 0; border-bottom: .2mm solid #b6cdce;
+    vertical-align: middle !important; color: #073B4C !important; text-align: left; font-size: 9pt; }
+.gd table th { background: #E8F6F8 !important; font-size: 8.5pt; font-weight: bold; }
+.gd table:not(.gd-rx) tr > :last-child { text-align: right; }
+.gd .gd-rx th, .gd .gd-rx td { text-align: center; padding: 1.4mm .6mm !important; }
+.gd .gd-rx th { font-size: 8pt; }
+.gd .gd-rx tr > :first-child { text-align: left; }
+.gd-rx th span { display: block; font: 12pt "DejaVu Sans"; color: #006D77; }
+.gd .gd-rx .gd-details { color: #215761 !important; background: rgba(232,246,248,.48); }
+.gd .gd-money td { font-size: 8.5pt; border-top: .25mm solid #006D77; }
+.gd-money b { font-size: 11pt; }
+.gd-auth { margin: 5mm 0 3mm; font-size: 9pt; }
+.gd-auth > div { height: 15mm; vertical-align: bottom; }
+.gd-auth > div:last-child { text-align: right; }
+.gd-auth img { max-height: 14mm; max-width: 40mm; }
+.gd-foot { border-top: 1.5pt solid #006D77; text-align: center; padding-top: 2mm; font-size: 8.5pt; color: #073B4C; }
+.gd-foot b { color: #006D77; font-size: 10pt; }
+.gd .gd-rx th:nth-child(4) { white-space: nowrap; }
+.gd-closing { page-break-inside: avoid; }
+
+/* The clinic's reverse side is intentionally independent of the visit. */
+@page :nth(2) { counter-increment: page 2; }
+@page reverse { @bottom-left { content: none; } @bottom-right { content: none; } }
+.gd-back {
+    page: reverse; page-break-before: always; page-break-inside: avoid;
+    position: relative; z-index: 2; box-sizing: border-box; background: white;
+    height: 271mm; padding: 1.5mm; border: .5mm solid #222; color: #161616;
+    font: bold 10pt/1.53 "Noto Sans Gujarati", sans-serif;
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+}
+.gd-back table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.gd-back table th, .gd-back table td {
+    padding: 0 !important; border: .32mm solid #333 !important; height: 10.1mm;
+    text-align: center !important; vertical-align: middle !important;
+}
+.gd-back table th, .gd-back .gd-band, .gd-back .gd-pill {
+    color: white !important; background: #242424 !important; text-align: center;
+}
+.gd-back table th { font: bold 12pt "DejaVu Sans", sans-serif; height: 8mm; }
+.gd-back .gd-band { font-size: 11pt; line-height: 6.6mm; margin: .6mm 0; clear: both; }
+.gd-back svg { vertical-align: middle; margin: 0 3mm; }
+.gd-back .gd-line { padding-left: 6mm; margin: .35mm 1mm; }
+.gd-back .gd-line svg { margin: 0 0 0 -6mm; width: 5mm; padding-right: 1mm; }
+.gd-back .gd-pill { width: 78%; margin: 1.5mm auto 0; padding: 1mm 2mm; border-radius: 9mm; }
+/* WeasyPrint uses taller Gujarati line boxes than Qt. */
+.gd-mobile .gd-back { line-height: 1.36; }
+.gd-mobile .gd-line { margin-top: 0; margin-bottom: 0; }
+.gd-mobile .gd-back table td { height: 9.9mm; }

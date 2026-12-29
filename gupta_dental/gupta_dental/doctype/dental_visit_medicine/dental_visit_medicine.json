@@ -10,7 +10,22 @@
     "days",
     "qty",
     "rate",
-    "amount"
+    "amount",
+    "generic_name",
+    "strength",
+    "dose_unit",
+    "medicine_type",
+    "route",
+    "morning",
+    "afternoon",
+    "evening",
+    "night",
+    "food",
+    "timing",
+    "frequency",
+    "duration",
+    "sos",
+    "instructions"
   ],
   "fields": [
     {
@@ -50,6 +65,81 @@
       "label": "Amount",
       "fieldtype": "Currency",
       "read_only": 1
+    },
+    {
+      "fieldname": "generic_name",
+      "label": "Generic Name",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "strength",
+      "label": "Strength",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "dose_unit",
+      "label": "Dose Unit",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "medicine_type",
+      "label": "Medicine Type",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "route",
+      "label": "Route",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "morning",
+      "label": "Morning",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "afternoon",
+      "label": "Afternoon",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "evening",
+      "label": "Evening",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "night",
+      "label": "Night",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "food",
+      "label": "Food",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "timing",
+      "label": "Timing",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "frequency",
+      "label": "Frequency",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "duration",
+      "label": "Duration",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "sos",
+      "label": "Sos",
+      "fieldtype": "Check"
+    },
+    {
+      "fieldname": "instructions",
+      "label": "Instructions",
+      "fieldtype": "Small Text"
     }
   ],
   "istable": 1,

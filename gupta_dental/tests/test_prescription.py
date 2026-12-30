@@ -5,6 +5,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import frappe
+from gupta_dental.tests.fixtures import approve_fixture
 from frappe.tests import IntegrationTestCase
 from PIL import Image
 
@@ -78,6 +79,7 @@ class TestPrescription(IntegrationTestCase):
     def test_doctor_approval_and_invalidation(self):
         user = frappe.get_doc(doctype="User", first_name="Sample Doctor", email=f"{uuid4().hex}@example.com",
                               send_welcome_email=0, roles=[{"role": DOCTOR_ROLE}]).insert()
+        approve_fixture(user)
         result = visit.save(self.name, [dict(treatment="Consultation", aftercare="ડૉક્ટરની સૂચના")],
                             [], consulting_doctor=user.name)
         key = result["visits"][0]["visit_no"]

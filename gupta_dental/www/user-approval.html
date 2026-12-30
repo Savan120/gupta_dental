@@ -1,0 +1,51 @@
+{% extends "gupta_dental/templates/clinic_public.html" %}
+{% block title %}User approval | Gupta Dental{% endblock %}
+{% block content %}
+<style>
+.review {max-width:36rem;margin:2rem auto;padding:1rem;overflow-wrap:anywhere}
+.review article {background:white;border:1px solid #cbdeda;border-radius:14px;padding:1rem;margin-bottom:1rem}
+.review button {padding:14px;border-radius:10px;background:#096456;border:0;color:white;font:inherit;margin:4px}
+.review button[value=reject] {background:#943735}
+</style>
+<div class="review">
+<h1>User approval</h1>
+{% if not allowed %}<p>You cannot answer this request</p>
+{% else %}
+{% for r in requests %}
+<article data-id="{{ r.name|e }}">
+<h2>{{ r.full_name|e }}</h2>
+<p>{{ r.role|e }} · {{ r.email|e }} {{ (r.mobile_no or '')|e }}</p>
+<p>Added by {{ r.requested_by_name|e }} on {{ r.requested_on|e }}</p>
+<p>Phone: {{ r.device|e }}<br>Near (approximate): {{ r.location|e }}</p>
+{% if r.status == 'pending' %}
+<button type="button" value="approve">Yes, approve</button>
+<button type="button" value="reject">No, reject</button>
+<p role="alert"></p>
+{% else %}<strong>{{ r.status|capitalize }} by {{ r.decided_by_name|e }}</strong>{% endif %}
+</article>
+{% else %}<p>No matching requests.</p>{% endfor %}
+<script>
+document.querySelectorAll('.review button').forEach(button => {
+    button.onclick = async () => {
+        const card = button.closest('article');
+        const buttons = card.querySelectorAll('button');
+        buttons.forEach(b => b.disabled = true);
+        try {
+            const response = await fetch('/api/method/gupta_dental.api.approval.decide', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': {{ token|tojson }}},
+                body: JSON.stringify({name: card.dataset.id, decision: button.value})
+            });
+            if (!response.ok || !(await response.json()).message.status) throw new Error();
+            location.reload();
+        } catch {
+            card.querySelector('[role=alert]').textContent = 'Could not confirm the decision. Refresh and try again.';
+            buttons.forEach(b => b.disabled = false);
+        }
+    };
+});
+</script>
+{% endif %}
+<a href="https://db-ip.com">IP Geolocation by DB-IP</a>
+</div>
+{% endblock %}

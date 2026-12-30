@@ -288,3 +288,13 @@ get_website_user_home_page = "gupta_dental.website.guest_home"
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+doc_events = {
+    "User": {
+        "before_save": "gupta_dental.api.approval.guard_user",
+        "on_update": "gupta_dental.api.approval.after_user_save",
+    }
+}
+on_login = "gupta_dental.api.approval.guard_login"
+scheduler_events["daily"] = ["gupta_dental.services.login_details.expire"]
+scheduler_events["monthly"] = ["gupta_dental.services.login_details.refresh"]

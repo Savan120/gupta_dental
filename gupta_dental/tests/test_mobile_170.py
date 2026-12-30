@@ -4,6 +4,7 @@ from subprocess import check_output
 from uuid import uuid4
 
 import frappe
+from gupta_dental.tests.fixtures import approve_fixture
 from frappe.tests import IntegrationTestCase
 from PIL import Image
 from frappe.utils.response import download_private_file
@@ -44,6 +45,7 @@ class TestMobile170(IntegrationTestCase):
         self.assertIsNone(patient.get(self.name)["consent_form"])
         staff = frappe.get_doc(doctype="User", first_name="Clinic", email=f"{self.tag}@example.com",
                                send_welcome_email=0, roles=[{"role": "Dental Clinic Staff"}]).insert()
+        approve_fixture(staff)
         frappe.set_user(staff.name)
         for fmt in ("PDF", "JPEG", "PNG"):
             buf = BytesIO()

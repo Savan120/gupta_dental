@@ -1,6 +1,7 @@
 from uuid import uuid4
 
 import frappe
+from gupta_dental.tests.fixtures import approve_fixture
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
 
@@ -27,6 +28,7 @@ class TestMedicinePricing(IntegrationTestCase):
         for index, role in enumerate((*CLINIC_ROLES, ROLE)):
             user = frappe.get_doc(doctype="User", first_name="Pricing", email=f"{uuid4().hex}@example.com",
                                   send_welcome_email=0, roles=[{"role": role}]).insert()
+            approve_fixture(user)
             frappe.set_user(user.name)
             rate = 120.25 + index
             result = catalog.save_medicine(self.code, rate)

@@ -1,0 +1,60 @@
+{
+  "doctype": "DocType",
+  "name": "Dental Login Detail",
+  "module": "Gupta Dental",
+  "autoname": "field:user",
+  "engine": "InnoDB",
+  "fields": [
+    {
+      "fieldname": "user",
+      "label": "User",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "User",
+      "search_index": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "device",
+      "label": "Device",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "ip_address",
+      "label": "Ip Address",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "location",
+      "label": "Location",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "last_login_on",
+      "label": "Last Login On",
+      "fieldtype": "Datetime",
+      "read_only": 1,
+      "search_index": 1
+    }
+  ],
+  "field_order": [
+    "user",
+    "device",
+    "ip_address",
+    "location",
+    "last_login_on"
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1
+    },
+    {
+      "role": "Dental Clinic Owner",
+      "read": 1
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 from uuid import uuid4
 
 import frappe
+from gupta_dental.tests.fixtures import approve_fixture
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
 
@@ -16,10 +17,10 @@ class TestPatient160(IntegrationTestCase):
         self.tag = "Patient160-" + uuid4().hex
 
     def make_user(self, role):
-        return frappe.get_doc(
+        return approve_fixture(frappe.get_doc(
             doctype="User", email=f"{uuid4().hex}@example.com", first_name="Patient API Test",
             send_welcome_email=0, roles=[{"role": role}],
-        ).insert().name
+        ).insert()).name
 
     def make_patient(self, suffix=""):
         return patient.save({"first_name": self.tag + suffix})["name"]

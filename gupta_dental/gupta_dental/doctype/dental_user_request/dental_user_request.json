@@ -1,0 +1,131 @@
+{
+  "doctype": "DocType",
+  "name": "Dental User Request",
+  "module": "Gupta Dental",
+  "autoname": "REQ-.#####",
+  "engine": "InnoDB",
+  "fields": [
+    {
+      "fieldname": "user",
+      "label": "User",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "User",
+      "search_index": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "device",
+      "label": "Device",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "ip_address",
+      "label": "Ip Address",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "location",
+      "label": "Location",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "full_name",
+      "label": "Full Name",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "email",
+      "label": "Email",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "mobile_no",
+      "label": "Mobile No",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "role",
+      "label": "Role",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "setup_link_channel",
+      "label": "Setup Link Channel",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "status",
+      "label": "Status",
+      "fieldtype": "Select",
+      "read_only": 1,
+      "options": "Pending\nApproved\nRejected",
+      "search_index": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "requested_by",
+      "label": "Requested By",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "User"
+    },
+    {
+      "fieldname": "requested_on",
+      "label": "Requested On",
+      "fieldtype": "Datetime",
+      "read_only": 1,
+      "search_index": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "decided_by",
+      "label": "Decided By",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "User"
+    },
+    {
+      "fieldname": "decided_on",
+      "label": "Decided On",
+      "fieldtype": "Datetime",
+      "read_only": 1,
+      "search_index": 1
+    }
+  ],
+  "field_order": [
+    "user",
+    "device",
+    "ip_address",
+    "location",
+    "full_name",
+    "email",
+    "mobile_no",
+    "role",
+    "setup_link_channel",
+    "status",
+    "requested_by",
+    "requested_on",
+    "decided_by",
+    "decided_on"
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1
+    },
+    {
+      "role": "Dental Clinic Owner",
+      "read": 1
+    }
+  ]
+}

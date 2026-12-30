@@ -1,4 +1,6 @@
 import frappe
+from gupta_dental.api import approval
+from gupta_dental.services import login_details
 from frappe.auth import LoginManager, validate_ip_address
 from frappe.twofactor import should_run_2fa
 
@@ -23,7 +25,12 @@ def authenticate_staff(usr, pwd):
         usr = find_mobile_user(phone_digits(usr))
         if not usr:
             frappe.throw("Invalid login credentials.", frappe.AuthenticationError)
-    manager.authenticate(usr, pwd)
+    try:
+        manager.authenticate(usr, pwd)
+    except frappe.AuthenticationError:
+        if frappe.local.response.get("message") == "User disabled or missing" and approval.latest(usr) == "Pending":
+            frappe.throw("Your account is waiting for approval", frappe.AuthenticationError)
+        raise
     validate_staff(manager.user, check_hours=True)
     if manager.force_user_to_reset_password():
         frappe.throw("Reset your password in Desk first.", frappe.AuthenticationError)
@@ -31,9 +38,11 @@ def authenticate_staff(usr, pwd):
 
 
 def validate_staff(user, *, check_hours=False):
+    if approval.latest(user) == "Pending":
+        frappe.throw("Your account is waiting for approval", frappe.AuthenticationError)
     if should_run_2fa(user):
         frappe.throw("Two-factor login is on.", frappe.AuthenticationError)
-    if not frappe.db.get_value("User", user, "enabled") or not set((ROLE, *CLINIC_ROLES)).intersection(frappe.get_roles(user)):
+    if not frappe.db.get_value("User", user, "enabled") or not set((ROLE, "System Manager", *CLINIC_ROLES)).intersection(frappe.get_roles(user)):
         frappe.throw("Give this user the role Dental Clinic User", frappe.PermissionError)
     validate_ip_address(user)
     if check_hours:
@@ -44,6 +53,9 @@ def validate_staff(user, *, check_hours=False):
 
 def issue_token(name):
     user = frappe.get_doc("User", name, for_update=True)
+    if not user.enabled:
+        frappe.throw("Account unavailable.", frappe.AuthenticationError)
+    login_details.record(name)
     secret = user.get_password("api_secret", raise_exception=False)
     if not user.api_key or not secret:
         user.api_key = user.api_key or frappe.generate_hash(length=32)
@@ -56,7 +68,7 @@ def issue_token(name):
 
 @frappe.whitelist(methods=["GET", "POST"])
 def access():
-    if frappe.session.user != "Administrator" and not set((ROLE, *CLINIC_ROLES)).intersection(frappe.get_roles()):
+    if frappe.session.user != "Administrator" and not set((ROLE, "System Manager", *CLINIC_ROLES)).intersection(frappe.get_roles()):
         frappe.throw("Clinic access is required.", frappe.PermissionError)
     return access_for(frappe.session.user)
 
@@ -65,6 +77,7 @@ def access_for(user):
     roles = set(frappe.get_roles(user))
     reports = user == "Administrator" or bool(roles.intersection(REPORT_ROLES))
     return {
+        **approval.permissions(roles),
         "roles": sorted(roles.intersection(CLINIC_ROLES)),
         "can_manage_staff": user == "Administrator" or OWNER_ROLE in roles,
         "can_view_cash_flow": reports,

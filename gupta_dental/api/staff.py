@@ -1,11 +1,10 @@
-import secrets
-
 import frappe
 from frappe.utils import validate_email_address
 
 from gupta_dental.install import CLINIC_ROLES, MANAGER_ROLE, OWNER_ROLE, ROLE
 from gupta_dental.services.phone import phone_digits, users_by_phone
-from gupta_dental.services.staff_invite import CHANNELS, deliver_setup_link, validate_setup_link
+from gupta_dental.services.staff_invite import CHANNELS, validate_setup_link
+from gupta_dental.api import approval
 
 FIELDS = ("name", "email", "first_name", "last_name", "full_name", "mobile_no", "enabled")
 ASSIGNABLE_ROLES = set(CLINIC_ROLES)
@@ -34,6 +33,9 @@ def get_user(name: str):
     if not roles.intersection(MANAGED_ROLES):
         frappe.throw("This account is outside Gupta Dental.", frappe.PermissionError)
     result = user_payload(user)
+    login = frappe.db.get_value("Dental Login Detail", name, ["last_login_on", "device", "location"], as_dict=True) or {}
+    result.update(last_login_on=str(login.get("last_login_on") or "")[:19],
+                  last_login_device=login.get("device") or "", last_login_location=login.get("location") or "")
     result["editable"] = can_edit(user)
     return result
 
@@ -42,10 +44,10 @@ def get_user(name: str):
 def save_user(email: str, first_name: str, roles: list[str], last_name: str = "",
               mobile_no: str = "", enabled: bool = True, password: str | None = None,
               setup_link_channel: str = "manual"):
-    frappe.only_for(OWNER_ROLE)
+    access = approval.permissions(set(frappe.get_roles()))
     requested = set(roles)
-    if len(requested) != 1 or not requested <= ASSIGNABLE_ROLES:
-        frappe.throw("Select one clinic role: Owner, Doctor or Staff.")
+    if len(requested) != 1 or not requested.issubset(access["addable_roles"]):
+        frappe.throw("You cannot request this role.", frappe.PermissionError)
     if setup_link_channel not in CHANNELS:
         frappe.throw("Choose manual password, email, WhatsApp, or both.")
     invite = setup_link_channel != "manual"
@@ -55,19 +57,29 @@ def save_user(email: str, first_name: str, roles: list[str], last_name: str = ""
     if not first_name.strip():
         frappe.throw("First name is required.")
     user = frappe.get_doc("User", email, for_update=True) if frappe.db.exists("User", email) else None
-    if user and not can_edit(user):
-        frappe.throw("Manage this account in ERPNext Desk.", frappe.PermissionError)
-    if user and invite:
-        frappe.throw("Send a setup link only when creating a new staff user.")
-    if not user:
+    status = approval.latest(email) if user else None
+    retry = status == "Rejected" and not frappe.db.exists(approval.REQUEST, {"user": email, "status": "Approved"})
+    creating = not user or retry
+    if not creating:
+        if status in ("Pending", "Rejected"):
+            frappe.throw("This request must be approved first.", frappe.PermissionError)
+        if not access["can_approve_users"] or not can_edit(user):
+            frappe.throw("You cannot change this existing account.", frappe.PermissionError)
+        frappe.only_for(OWNER_ROLE)
+        if invite or password:
+            frappe.throw("Use ERPNext Desk to reset an existing user's password.")
+    else:
+        if not invite and not access["can_approve_users"]:
+            frappe.throw("Only an owner or administrator can set a password.", frappe.PermissionError)
         if invite and password:
             frappe.throw("Clear the initial password when sending a setup link.")
         if not invite and not password:
             frappe.throw("An initial password is required.")
-        user = frappe.new_doc("User")
-        user.update({"email": email, "send_welcome_email": 0, "user_type": "System User"})
-    elif password:
-        frappe.throw("Use ERPNext Desk to reset an existing user's password.")
+        if not user:
+            user = frappe.new_doc("User")
+            user.update({"email": email, "user_type": "System User"})
+        user.send_welcome_email = 0
+        user.flags.dental_action = approval.INTERNAL
     number = phone_digits(mobile_no)
     if mobile_no.strip() and not number:
         frappe.throw("Enter a valid mobile number.")
@@ -77,22 +89,18 @@ def save_user(email: str, first_name: str, roles: list[str], last_name: str = ""
         frappe.throw("This mobile number is assigned to another enabled user.")
     if invite:
         validate_setup_link(setup_link_channel, enabled, number)
-        password = secrets.token_urlsafe(32) + "Aa1!"
     user.update({
         "first_name": first_name.strip(), "last_name": last_name.strip(),
-        "mobile_no": "+" + number if number else "", "enabled": int(enabled),
+        "mobile_no": "+" + number if number else "", "enabled": 0 if creating else int(enabled),
     })
     if password:
         user.new_password = password
-    user.set("roles", [{"role": role} for role in sorted(requested)])
+    user.set("roles", [] if creating else [{"role": role} for role in sorted(requested)])
     # Owners can change clinic-only accounts without permission to manage ERPNext users.
     user.save(ignore_permissions=True)
-    result = user_payload(user)
-    if invite:
-        frappe.enqueue(deliver_setup_link, user_id=user.name, channel=setup_link_channel,
-                       enqueue_after_commit=True, queue="short")
-        result["setup_link"] = {"channel": setup_link_channel, "status": "queued"}
-    return result
+    if creating:
+        return approval.create_request(user, roles[0], setup_link_channel)
+    return user_payload(user)
 
 
 def can_edit(user):

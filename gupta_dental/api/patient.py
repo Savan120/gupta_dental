@@ -193,3 +193,14 @@ def add_visit_details(rows):
             labels[row.name].append(detail.treatment + teeth)
     for row in rows:
         row.last_treatments = ", ".join(labels[row.name])
+
+
+@frappe.whitelist(methods=["POST"])
+def treatment_card(name: str):
+    import base64
+
+    from gupta_dental.treatment_card.card import make_pdf
+
+    patient = get(name)
+    pdf = make_pdf(patient)
+    return {"filename": f"{name}-treatment-card.pdf", "file_base64": base64.b64encode(pdf).decode()}

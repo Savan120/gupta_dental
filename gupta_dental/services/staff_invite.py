@@ -1,4 +1,4 @@
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import frappe
 from frappe.utils import get_url
@@ -46,6 +46,9 @@ def deliver_setup_link(user_id, channel):
         frappe.db.rollback()
         frappe.logger("gupta_dental").warning("Staff setup link skipped: the clinic URL is not HTTPS.")
         return
+    parts = urlsplit(link)
+    key = parse_qs(parts.query)["key"][0]
+    link = parts._replace(path="/staff-password", query="", fragment=key).geturl()
     # Make the reset token available before either external delivery starts.
     frappe.db.commit()
     if channel in EMAIL_CHANNELS:
@@ -61,3 +64,22 @@ def deliver_setup_link(user_id, channel):
             OpenWA().send_text("+" + number, f"Gupta Dental: set your staff account password.\n\n{link}\n\nDo not share this link.")
         except Exception:
             frappe.logger("gupta_dental").warning("Staff setup link WhatsApp delivery failed.")
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def set_staff_password(key: str, new_password: str):
+    from frappe.core.doctype.user.user import update_password
+    from frappe.utils.data import sha256_hash
+
+    user = frappe.db.get_value("User", {"reset_password_key": sha256_hash(key), "enabled": 1})
+    if not user or user in frappe.STANDARD_USERS or not set(CLINIC_ROLES).intersection(frappe.get_roles(user)):
+        frappe.local.response.http_status_code = 410
+        return "Invalid staff setup link. Request a new invitation."
+
+    # Frappe checks expiry and password policy, consumes the key and may sign in the browser.
+    result = update_password(new_password=new_password, key=key)
+    if frappe.local.response.get("http_status_code") == 410:
+        return result
+    if frappe.session.user == user:
+        frappe.local.login_manager.logout()
+    return True

@@ -293,7 +293,6 @@ website_route_rules = [{"from_route": "/home", "to_route": "clinic-home"}]
 doc_events = {
     "User": {
         "before_save": "gupta_dental.api.approval.guard_user",
-        "on_update": "gupta_dental.api.approval.after_user_save",
     }
 }
 on_login = "gupta_dental.api.approval.guard_login"

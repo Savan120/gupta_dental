@@ -95,7 +95,7 @@ def save_user(email: str, first_name: str, roles: list[str], last_name: str = ""
     })
     if password:
         user.new_password = password
-    user.set("roles", [] if creating else [{"role": role} for role in sorted(requested)])
+    user.set("roles", [] if creating else [{"role": role} for role in approval.backend_roles(roles[0])])
     # Owners can change clinic-only accounts without permission to manage ERPNext users.
     user.save(ignore_permissions=True)
     if creating:
@@ -106,13 +106,15 @@ def save_user(email: str, first_name: str, roles: list[str], last_name: str = ""
 def can_edit(user):
     roles = {row.role for row in user.roles}
     return (user.name not in {*frappe.STANDARD_USERS, frappe.session.user}
-            and bool(roles.intersection(MANAGED_ROLES)) and roles <= MANAGED_ROLES
+            and bool(roles.intersection(MANAGED_ROLES)) and (roles <= MANAGED_ROLES
+                or (OWNER_ROLE in roles and roles == set(approval.backend_roles(OWNER_ROLE))))
             and not user.role_profile_name and not user.role_profiles)
 
 
 def user_payload(user):
     return {**{field: user.get(field) for field in FIELDS},
-            "roles": sorted(row.role for row in user.roles if row.role in MANAGED_ROLES)}
+            "roles": [OWNER_ROLE] if any(row.role == OWNER_ROLE for row in user.roles) else sorted(
+                row.role for row in user.roles if row.role in MANAGED_ROLES)}
 
 
 def clinic_users(roles):

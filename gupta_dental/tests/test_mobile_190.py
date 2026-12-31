@@ -40,9 +40,26 @@ class TestApprovals(IntegrationTestCase):
 
     def test_desk(self):
         user = frappe.get_doc(doctype="User", email=self.email, first_name="Desk",
+                              mobile_no="+919876543210", send_welcome_email=0,
                               roles=[{"role": STAFF_ROLE}]).insert()
-        self.assertFalse(user.enabled)
-        self.assertEqual(approval.latest(self.email), "Pending")
+        user.reload()
+        self.assertTrue(user.enabled)
+        self.assertIsNone(approval.latest(user.name))
+        self.assertIn(STAFF_ROLE, frappe.get_roles(user.name))
+        self.assertEqual(user.phone, user.mobile_no)
+        user.mobile_no = "+919876543211"
+        user.save()
+        self.assertEqual(user.reload().phone, user.mobile_no)
+        user.mobile_no = ""
+        user.save()
+        self.assertFalse(user.reload().phone)
+
+    def test_mobile_pending_user(self):
+        staff.save_user(self.email, "Mobile", [STAFF_ROLE], mobile_no="9876543212",
+                        password="T4!" + uuid4().hex)
+        user = frappe.get_doc("User", self.email)
+        self.assertEqual(user.phone, "+919876543212")
+        self.assertEqual(approval.latest(user.name), "Pending")
         user.enabled = 1
         with self.assertRaises(frappe.PermissionError):
             user.save()
@@ -130,8 +147,8 @@ class TestApprovals(IntegrationTestCase):
         user = frappe.get_doc(doctype="User", email=f"{uuid4().hex}@example.com", first_name="Late",
                               send_welcome_email=0).insert()
         user.add_roles(STAFF_ROLE)
-        self.assertFalse(user.reload().enabled)
-        self.assertEqual(approval.latest(user.name), "Pending")
+        self.assertTrue(user.reload().enabled)
+        self.assertIsNone(approval.latest(user.name))
 
     def test_device_and_retention(self):
         from gupta_dental.services import login_details

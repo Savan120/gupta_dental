@@ -78,7 +78,7 @@ def access_for(user):
     reports = user == "Administrator" or bool(roles.intersection(REPORT_ROLES))
     return {
         **approval.permissions(roles),
-        "roles": sorted(roles.intersection(CLINIC_ROLES)),
+        "roles": [OWNER_ROLE] if OWNER_ROLE in roles and user != "Administrator" else sorted(roles.intersection(CLINIC_ROLES)),
         "can_manage_staff": user == "Administrator" or OWNER_ROLE in roles,
         "can_view_cash_flow": reports,
         "can_manage_excel": reports,

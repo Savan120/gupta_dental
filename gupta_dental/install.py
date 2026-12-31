@@ -30,8 +30,6 @@ def ensure_roles():
 
 
 def after_migrate():
-    if not frappe.db.get_default("dental_approval_start"):
-        frappe.db.set_default("dental_approval_start", frappe.utils.now())
     ensure_roles()
     missing = {"created_by_name": ["is", "not set"]}
     owners = frappe.get_all("Dental Patient", filters=missing, pluck="owner", distinct=True)
@@ -46,8 +44,6 @@ def after_migrate():
 
 
 def after_install():
-    if not frappe.db.get_default("dental_approval_start"):
-        frappe.db.set_default("dental_approval_start", frappe.utils.now())
     from gupta_dental.patches.standard_medicines import execute
 
     execute()

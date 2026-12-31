@@ -10,4 +10,5 @@ class DentalUserRequest(Document):
             frappe.throw("Use the approval API.", frappe.PermissionError)
 
     def on_trash(self):
-        frappe.throw("Approval records cannot be deleted.", frappe.PermissionError)
+        if frappe.session.user != "Administrator":
+            frappe.throw("Only Administrator can delete approval records.", frappe.PermissionError)

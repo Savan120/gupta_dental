@@ -30,7 +30,7 @@ Deploy the updated local ERPNext code before enabling this option against the li
 
 ## Google Play website and privacy links
 
-Add **Privacy Policy** to the sign-in screen and Settings. Open `https://guptadental.duckdns.org/privacy-policy` in the system browser without requiring app sign-in. Add **Clinic Website** in Settings and link to `https://guptadental.duckdns.org/`.
+Add **Privacy Policy** to the sign-in screen and Settings. Open `https://guptadental.duckdns.org/privacy-policy` in the system browser without requiring app sign-in. Add **Clinic Website** in Settings and link to `https://guptadental.duckdns.org/home`.
 
 Add **Request Account Deletion** to signed-in Settings. Open `https://guptadental.duckdns.org/account-deletion` in the browser. Explain that the clinic verifies and processes the request. Do not label sign-out or deactivation as deletion. Send no account token or patient data in any of these URLs.
 

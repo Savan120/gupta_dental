@@ -8,7 +8,7 @@ from gupta_dental.services.phone import phone_digits
 
 def guest_home(user):
     if user == "Guest":
-        return "clinic-home"
+        return "home"
 
 
 def public_context(context):
@@ -25,5 +25,6 @@ def public_context(context):
     context.address = (settings.address or "").strip()
     context.contact_email = email
     context.email_url = f"mailto:{quote(email, safe='@')}" if email else ""
+    context.google_site_verification = frappe.conf.get("google_site_verification")
     context.no_cache = 1
     return context

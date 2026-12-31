@@ -37,6 +37,30 @@ MEDICINES = (
 )
 
 
+def ensure_medicine_defaults():
+    # ERPNext setup wizard fixtures may not exist yet during app installation.
+    uom = frappe.db.get_single_value("Stock Settings", "stock_uom") or "Nos"
+    if uom == "Nos" and not frappe.db.exists("UOM", uom):
+        frappe.get_doc(
+            doctype="UOM", uom_name=uom, must_be_whole_number=1, common_code="C62", enabled=1
+        ).insert()
+
+    if frappe.db.exists("Item Group", "Medicine"):
+        return
+
+    from frappe.utils.nestedset import get_root_of
+
+    root = get_root_of("Item Group")
+    if not root:
+        root = frappe.get_doc(
+            doctype="Item Group", item_group_name=frappe._("All Item Groups"), is_group=1
+        ).insert().name
+    frappe.get_doc(
+        doctype="Item Group", item_group_name="Medicine", parent_item_group=root
+    ).insert()
+
+
 def execute():
+    ensure_medicine_defaults()
     existing = {medicine_key(name) for name in frappe.get_all("Item", pluck="item_name") if name}
     ensure_medicines([name for name in MEDICINES if medicine_key(name) not in existing])

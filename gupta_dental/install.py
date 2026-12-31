@@ -50,11 +50,6 @@ def after_install():
         frappe.db.set_default("dental_approval_start", frappe.utils.now())
     from gupta_dental.patches.standard_medicines import execute
 
-    if not frappe.db.exists("Item Group", "Medicine"):
-        root = frappe.db.get_value("Item Group", {"is_group": 1, "parent_item_group": ""})
-        frappe.get_doc(
-            doctype="Item Group", item_group_name="Medicine", parent_item_group=root
-        ).insert()
     execute()
     for name in TREATMENTS:
         if not frappe.db.exists("Dental Treatment", name):
